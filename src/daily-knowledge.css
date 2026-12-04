@@ -1,27 +1,30 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;500;600&display=swap');
-:root .knowledge-daily{background:#fffef8;border:1px solid #ffffffa6;border-radius:27px;margin-bottom:14px;overflow:hidden;min-width:0}
-:root .daily-reader-tabs{display:flex;background:#e9ebdf;border-bottom:1px solid #d9decc}
-:root .daily-reader-tabs>button{display:flex;justify-content:center;align-items:center;gap:10px;flex:1;min-width:0;padding:21px 12px;border-bottom:2px solid transparent;color:#727a66;background:none;font-family:'Noto Serif Bengali',serif;font-size:17px}
-:root .daily-reader-tabs>button[aria-selected=true]{background:#dde5ce;color:#3f5c2d;border-bottom-color:#6e8d51}
-:root .daily-reader-tabs svg{flex-shrink:0}
-:root .daily-reader-content{padding:25px 29px;min-height:300px}
-:root .daily-reader-meta{display:flex;justify-content:space-between;gap:12px;margin-bottom:20px;color:#7b826e;font-size:11px}
-:root .daily-reader-arabic{font-family:Georgia,'Times New Roman',serif;white-space:pre-wrap;text-align:right;line-height:2.1;font-size:29px;letter-spacing:0;padding:22px 25px;border-radius:20px;background:#f0f1e6;color:#414b32;margin:0 0 24px;overflow-wrap:anywhere;max-height:280px;overflow-y:auto}
-:root .daily-reader-translation{font-family:'DM Sans','Noto Serif Bengali',sans-serif;color:#4f5843;font-size:15px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow-y:auto}
-:root .daily-reader-item .knowledge-source-link{font-size:13px;color:#536f3e;line-height:1.8}
-:root .daily-reader-credit{font-size:11px;color:#7b826e;line-height:1.9;overflow-wrap:anywhere}
-:root .daily-reader-license{font-size:11px;color:#7b826e}
-:root .daily-reader-footer{padding:15px 26px;border-top:1px solid #e8ebde;display:flex;justify-content:space-between;align-items:center}
-:root .daily-reader-footer>div{display:flex;gap:7px}
+:root .knowledge-daily{background:#fff;border:1px solid #EFEFF5;border-radius:22px;margin-bottom:18px;overflow:hidden;min-width:0;box-shadow:0 2px 10px rgba(24,28,44,.02)}
+:root .daily-reader-tabs{display:flex;background:#F8F9FB;border-bottom:1px solid #EFEFF5}
+:root .daily-reader-tabs>button{display:flex;justify-content:center;align-items:center;gap:10px;flex:1;min-width:0;padding:18px 12px;border-bottom:2px solid transparent;color:#8A90A0;background:none;font-family:'Noto Serif Bengali',serif;font-size:16px;font-weight:500}
+:root .daily-reader-tabs>button:hover{color:#1E2028}
+:root .daily-reader-tabs>button[aria-selected=true]{background:#fff;color:#1E2028;border-bottom-color:#C47AF8;font-weight:600}
+:root .daily-reader-tabs svg{flex-shrink:0;color:#B462F2}
+:root .daily-reader-content{padding:26px 28px;min-height:280px;background:#fff}
+:root .daily-reader-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;color:#8B91A2;font-size:12px}
+:root .daily-reader-arabic{font-family:Georgia,'Times New Roman',serif;white-space:pre-wrap;text-align:right;line-height:2.1;font-size:28px;letter-spacing:0;padding:22px 24px;border-radius:18px;background:#FAF8FF;border:1px solid #F1EAFA;color:#1E2028;margin:0 0 22px;overflow-wrap:anywhere;max-height:280px;overflow-y:auto}
+:root .daily-reader-translation{font-family:'Plus Jakarta Sans','Noto Serif Bengali',sans-serif;color:#3E4352;font-size:15px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow-y:auto}
+:root .daily-reader-item .knowledge-source-link{font-size:13px;color:#8E44D9;line-height:1.8;font-weight:600}
+:root .daily-reader-credit{font-size:12px;color:#8B91A2;line-height:1.8;overflow-wrap:anywhere}
+:root .daily-reader-license{font-size:12px;color:#8B91A2}
+:root .daily-reader-footer{padding:14px 26px;border-top:1px solid #F0F1F5;background:#FAFAFC;display:flex;justify-content:space-between;align-items:center}
+:root .daily-reader-footer>div{display:flex;gap:8px}
 :root .daily-reader-position{display:flex;align-items:center;gap:6px}
-:root .daily-reader-position>span{width:7px;height:7px;border-radius:20px;background:#d9dece}
-:root .daily-reader-position>.current{background:#7c9a5e;width:25px}
-:root .daily-reader-footer .icon-button{background:#eeefe6;border-radius:12px}
-:root .daily-reader-empty{padding:30px 10px;text-align:center;color:#7b8969}
-:root .daily-reader-empty h2{font-size:20px;margin:14px 0}
-:root .daily-reader-empty p{font-size:13px;max-width:470px;margin:auto}
-:root .knowledge-source-directory{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:0 0 28px;padding:10px 4px;color:#758265;font-size:12px}
-:root .knowledge-source-directory>span{margin-right:auto}
-:root .knowledge-source-directory>a{display:inline-flex;align-items:center;gap:4px;color:#4f683c}
-:root .dashboard-project{margin-top:22px}
-@media(max-width:600px){:root .daily-reader-tabs>button{font-size:13px;padding:17px 7px;gap:6px}:root .daily-reader-tabs svg{width:15px}:root .daily-reader-content{padding:21px 18px;min-height:290px}:root .daily-reader-arabic{padding:18px;font-size:25px;max-height:240px}:root .daily-reader-translation{font-size:14px}:root .daily-reader-meta{font-size:10px}:root .daily-reader-meta .eyebrow{font-size:8px}:root .daily-reader-footer{padding:13px 18px}:root .knowledge-source-directory{gap:12px;font-size:11px}:root .knowledge-source-directory>span{width:100%}}
+:root .daily-reader-position>span{width:7px;height:7px;border-radius:20px;background:#E2E5EE}
+:root .daily-reader-position>.current{background:#C47AF8;width:24px}
+:root .daily-reader-footer .icon-button{background:#fff;border:1px solid #ECEEF3;border-radius:12px;color:#5D6373}
+:root .daily-reader-footer .icon-button:hover{background:#F6ECFF;border-color:#E7CFFC;color:#8E44D9}
+:root .daily-reader-empty{padding:30px 10px;text-align:center;color:#7D8494}
+:root .daily-reader-empty h2{font-size:18px;margin:14px 0;color:#1E2028}
+:root .daily-reader-empty p{font-size:13px;max-width:470px;margin:auto;color:#7D8494}
+:root .knowledge-source-directory{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:0 0 22px;padding:12px 18px;background:#F8F9FB;border:1px solid #F0F1F5;border-radius:16px;color:#6E7485;font-size:12px}
+:root .knowledge-source-directory>span{margin-right:auto;font-weight:600;color:#4B5162}
+:root .knowledge-source-directory>a{display:inline-flex;align-items:center;gap:4px;color:#8E44D9;font-weight:600}
+:root .knowledge-source-directory>a:hover{text-decoration:underline}
+:root .dashboard-project{margin-top:20px}
+@media(max-width:600px){:root .daily-reader-tabs>button{font-size:13px;padding:15px 7px;gap:6px}:root .daily-reader-tabs svg{width:15px}:root .daily-reader-content{padding:20px 16px;min-height:260px}:root .daily-reader-arabic{padding:16px;font-size:24px;max-height:240px}:root .daily-reader-translation{font-size:14px}:root .daily-reader-meta{font-size:11px}:root .daily-reader-meta .eyebrow{font-size:9px}:root .daily-reader-footer{padding:12px 16px}:root .knowledge-source-directory{gap:10px;font-size:11px;padding:12px 14px}:root .knowledge-source-directory>span{width:100%}}

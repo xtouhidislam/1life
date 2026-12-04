@@ -16,5 +16,5 @@ export function MovementDiagram({visual,title}:{visual:string;title:string}){
   sit:{head:[75,33],body:'M75 45 L71 80 L34 79 L16 78 M71 80 L37 89 L18 87 M76 51 L88 87 L97 94',support:'M60 97 H107'},
  };
  const figure=pose[visual]??pose.push;
- return <svg className="movement-diagram" viewBox="0 0 145 125" role="img" aria-label={`${title} · schematic movement illustration`}><path d="M12 110 H132" stroke="#d9e4ce" strokeWidth="2"/><g fill="none" strokeLinecap="round" strokeLinejoin="round">{figure.support&&<path d={figure.support} stroke="#a5b994" strokeWidth="3"/>}<circle cx={figure.head[0]} cy={figure.head[1]} r="9" stroke="#78965e" strokeWidth="4"/><path d={figure.body} stroke="#78965e" strokeWidth="5"/></g></svg>;
+ return <svg className="movement-diagram" viewBox="0 0 145 125" role="img" aria-label={`${title} · schematic movement illustration`}><path d="M12 110 H132" stroke="#E4E7F0" strokeWidth="2"/><g fill="none" strokeLinecap="round" strokeLinejoin="round">{figure.support&&<path d={figure.support} stroke="#C79CF6" strokeWidth="3"/>}<circle cx={figure.head[0]} cy={figure.head[1]} r="9" stroke="#2D3140" strokeWidth="4"/><path d={figure.body} stroke="#2D3140" strokeWidth="5"/></g></svg>;
 }
