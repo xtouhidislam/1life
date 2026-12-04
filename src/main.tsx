@@ -1,4 +1,5 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { Component, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Session } from '@supabase/supabase-js';
 import {
@@ -22,14 +23,55 @@ import {
 import { supabase } from './supabase';
 import './style.css';
 import './tasks.css';
+import { TaskManager } from './TaskManager';
+import { Dashboard } from './Dashboard';
+import { Expenses } from './Expenses';
+import { Learning } from './Learning';
+import { Knowledge } from './Knowledge';
+import { Exercise } from './Exercise';
+import { Focus } from './Focus';
 import './modern.css';
-const TaskManager = lazy(() => import('./TaskManager').then(module => ({ default: module.TaskManager })));
-const Dashboard = lazy(() => import('./Dashboard').then(module => ({ default: module.Dashboard })));
-const Expenses = lazy(() => import('./Expenses').then(module => ({ default: module.Expenses })));
-const Learning = lazy(() => import('./Learning').then(module => ({ default: module.Learning })));
-const Knowledge = lazy(() => import('./Knowledge').then(module => ({ default: module.Knowledge })));
-const Exercise = lazy(() => import('./Exercise').then(module => ({ default: module.Exercise })));
-const Focus = lazy(() => import('./Focus').then(module => ({ default: module.Focus })));
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', () => {
+    window.location.reload();
+  });
+}
+
+class SectionErrorBoundary extends Component<
+  { resetKey: string; children: ReactNode },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.error) {
+      this.setState({ error: null });
+    }
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="message error" role="alert">
+          Unable to open this section right now.{' '}
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => window.location.reload()}
+          >
+            Reload page
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const sections = [
   { name: 'Overview', group: 'daily', iconColor: '#259BA4', iconBg: '#E6F8F9', activeBg: '#39B6C0', icon: LayoutDashboard, description: 'Your daily rhythm, in one place.', next: 'Your dashboard will come to life as you start tracking tasks, reading, focus, and spending.' },
@@ -309,11 +351,11 @@ function App() {
           </div>
         </div>
         {error && <p className="message error" role="alert">{error}</p>}{notice && <p className="message" role="status">{notice}</p>}
-        <Suspense fallback={<p className="empty-state" role="status">Opening your space…</p>}>{section === 0 ? <Dashboard key={session.user.id} userId={session.user.id} navigate={setSection}/> : section === 1 ? <TaskManager key={session.user.id} userId={session.user.id}/> : section === 2 ? <Learning key={session.user.id} userId={session.user.id}/> : section === 3 ? <Exercise key={session.user.id} userId={session.user.id}/> : section === 4 ? <Knowledge key={session.user.id} userId={session.user.id}/> : section === 5 ? <Expenses key={session.user.id} userId={session.user.id} navigate={setSection}/> : section === 6 ? <Focus key={session.user.id} userId={session.user.id}/> : <><section className="welcome-panel"><div><span className="eyebrow">YOUR 1LIFE JOURNEY</span><h2>Build a life you<br/>feel good about.</h2><p>Make space for learning, movement, and faith.<br/>One intentional day at a time.</p><span className="welcome-tag"><Sprout size={16}/> Rooted in purpose</span></div><div className="growth-art" aria-hidden="true"><div className="orbit one"/><div className="orbit two"/><Sprout size={115} strokeWidth={1}/><span className="spark">✦</span></div></section>
+        <SectionErrorBoundary resetKey={`${session.user.id}-${section}`}>{section === 0 ? <Dashboard key={session.user.id} userId={session.user.id} navigate={setSection}/> : section === 1 ? <TaskManager key={session.user.id} userId={session.user.id}/> : section === 2 ? <Learning key={session.user.id} userId={session.user.id}/> : section === 3 ? <Exercise key={session.user.id} userId={session.user.id}/> : section === 4 ? <Knowledge key={session.user.id} userId={session.user.id}/> : section === 5 ? <Expenses key={session.user.id} userId={session.user.id} navigate={setSection}/> : section === 6 ? <Focus key={session.user.id} userId={session.user.id}/> : <><section className="welcome-panel"><div><span className="eyebrow">YOUR 1LIFE JOURNEY</span><h2>Build a life you<br/>feel good about.</h2><p>Make space for learning, movement, and faith.<br/>One intentional day at a time.</p><span className="welcome-tag"><Sprout size={16}/> Rooted in purpose</span></div><div className="growth-art" aria-hidden="true"><div className="orbit one"/><div className="orbit two"/><Sprout size={115} strokeWidth={1}/><span className="spark">✦</span></div></section>
         <div className="section-heading"><h2>{section === 0 ? 'Your space is taking shape' : 'Coming in its own time'}</h2><span>FOUNDATION · 01</span></div>
         <div className="foundation-grid"><section className="card"><div className="card-icon"><selected.icon size={23}/></div><h3>{section === 0 ? 'Start with your daily rhythm' : selected.name}</h3><p>{selected.next}</p>{section === 0 && <button className="text-link" onClick={() => setSection(1)}>Explore task manager <ArrowUpRight size={17}/></button>}<span className="subtle-label">Planned section · No activity recorded yet</span></section>
         <section className="card"><span className="eyebrow">GETTING STARTED</span><h3>A strong foundation</h3><div className="check-row"><Check size={17}/><span>Signed in to your personal account</span></div><div className="check-row">{database === 'ready' ? <Check size={17}/> : <Circle size={17}/>}<span>{database === 'checking' ? 'Checking your database…' : database === 'ready' ? 'Profile connected to Supabase' : 'Database setup needs attention'}</span></div><div className="check-row muted"><Circle size={17}/><span>Set up your first daily targets</span></div>{database === 'missing' && <div className="message error" role="alert">Apply the foundation migration in Supabase SQL Editor, then reload.<details><summary>Connection details</summary>{dbError}</details></div>}</section></div>
-        </>}</Suspense>
+        </>}</SectionErrorBoundary>
         <footer><Sprout size={16}/><span>Progress begins with showing up.</span><span className="footer-right">1Life · Faith. Focus. Forward.</span></footer>
       </div>
     </main>
