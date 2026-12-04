@@ -148,36 +148,56 @@
 :root .nav-item {
   width: 100%;
   margin: 0;
-  padding: 10px 12px;
+  padding: 8px 10px;
   gap: 11px;
-  border-radius: 12px;
+  border-radius: 13px;
   font-size: 13px;
   font-weight: 500;
-  color: #7c8293;
+  color: #6b7184;
   background: transparent;
   display: flex;
   align-items: center;
   text-align: left;
   white-space: nowrap;
 }
-:root .nav-item svg {
-  width: 17px;
-  height: 17px;
-  color: #a6acb9;
+:root .nav-icon-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
   flex-shrink: 0;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+:root .nav-icon-badge svg {
+  width: 15px;
+  height: 15px;
+  color: currentColor;
 }
 :root .nav-item:hover {
   background: #f2f3f8;
   color: var(--ink);
 }
-:root .nav-item:hover svg { color: var(--ink-soft); }
+:root .nav-item:hover .nav-icon-badge {
+  transform: scale(1.05);
+}
 :root .nav-item.active {
-  background: var(--lavender-soft);
+  background: #ffffff;
   color: var(--ink);
   font-weight: 700;
-  box-shadow: none;
+  box-shadow: 0 2px 10px rgba(24, 28, 44, 0.05);
 }
-:root .nav-item.active svg { color: var(--lavender-deep); }
+:root .nav-item.active .nav-icon-badge {
+  box-shadow: 0 4px 10px rgba(24, 28, 44, 0.1);
+}
+:root .signout-badge {
+  background: #f1f2f7;
+  color: #7c8293;
+}
+:root .signout-item:hover .signout-badge {
+  background: var(--coral-soft);
+  color: var(--coral-text);
+}
 
 :root .sidebar-bottom {
   margin-top: auto;
@@ -335,6 +355,9 @@
 }
 :root .locale-pill svg { color: var(--muted); }
 
+:root .bell-wrap {
+  position: relative;
+}
 :root .bell-button {
   position: relative;
   width: 40px;
@@ -355,6 +378,39 @@
   border-radius: 50%;
   background: #cf7cf7;
   border: 2px solid #fff;
+}
+:root .status-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 240px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 14px 36px rgba(24, 28, 44, 0.09);
+  z-index: 30;
+}
+:root .status-popover-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apricot);
+  margin-bottom: 5px;
+}
+:root .status-popover strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+:root .status-popover small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
 }
 
 :root .profile-chip {
@@ -401,20 +457,12 @@
 }
 :root .profile-caret { color: var(--muted); flex-shrink: 0; }
 
-/* ===================== WORKSPACE 2-COLUMN BODY ===================== */
-:root .workspace-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  align-items: stretch;
-  gap: 28px;
-  flex: 1;
-  min-width: 0;
-}
-
+/* ===================== PAGE CONTENT AREA ===================== */
 :root .page-content {
-  max-width: none;
-  margin: 0;
-  padding: 12px 0 36px 32px;
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 14px 36px 40px;
   min-width: 0;
 }
 
@@ -468,139 +516,6 @@
   color: var(--lavender-deep);
   display: grid;
   place-items: center;
-}
-
-/* ===================== RIGHT ROUNDED CONTEXT PANEL ===================== */
-:root .context-rail {
-  background: var(--rail-bg);
-  border-radius: 32px 0 0 0;
-  padding: 26px 20px 32px;
-  min-height: calc(100vh - 78px);
-}
-
-:root .rail-tabs {
-  display: flex;
-  justify-content: space-around;
-  border-bottom: 1px solid #eaecf2;
-  margin-bottom: 20px;
-}
-:root .rail-tabs button {
-  background: transparent;
-  padding: 0 8px 14px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #9ba1b0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-}
-:root .rail-tabs button:hover { color: var(--ink-soft); }
-:root .rail-tabs button[aria-pressed="true"] {
-  color: var(--ink);
-  font-weight: 700;
-  border-bottom-color: var(--ink);
-}
-
-:root .rail-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-:root .rail-card {
-  width: 100%;
-  background: #fff;
-  border: 1px solid #f1f2f7;
-  border-radius: 18px;
-  padding: 15px 16px;
-  text-align: left;
-  box-shadow: 0 3px 12px rgba(24, 28, 44, 0.03);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-:root .rail-card:hover {
-  border-color: var(--lavender);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(164, 112, 232, 0.08);
-}
-:root .rail-card.active {
-  border-color: var(--lavender-mid);
-  box-shadow: 0 6px 18px rgba(196, 122, 248, 0.12);
-}
-
-:root .rail-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-:root .rail-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-}
-:root .rail-time {
-  font-size: 11px;
-  color: #a6acb9;
-  font-weight: 500;
-}
-
-:root .rail-card-body {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-:root .rail-card-body > div { min-width: 0; }
-:root .rail-card-body strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 3px;
-}
-:root .rail-card-body p {
-  margin: 0;
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.45;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-:root .rail-card-body svg { color: var(--ink-soft); flex-shrink: 0; }
-
-:root .rail-stat-card {
-  background: #fff;
-  border: 1px solid #f1f2f7;
-  border-radius: 18px;
-  padding: 16px;
-  box-shadow: 0 3px 12px rgba(24, 28, 44, 0.03);
-}
-:root .rail-stat-label {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--apricot);
-  margin-bottom: 5px;
-}
-:root .rail-stat-card strong {
-  display: block;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 4px;
-}
-:root .rail-stat-card small {
-  display: block;
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.5;
 }
 
 /* ===================== SHARED CARDS, TYPOGRAPHY & CONTROLS ===================== */
@@ -1981,23 +1896,8 @@
 
 /* ===================== RESPONSIVE BREAKPOINTS ===================== */
 @media (max-width: 1240px) {
-  :root .workspace-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
   :root .page-content {
-    padding: 14px 28px 24px;
-  }
-  :root .context-rail {
-    position: static;
-    min-height: auto;
-    border-radius: 26px;
-    margin: 0 28px 28px;
-  }
-  :root .rail-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    padding: 14px 28px 32px;
   }
   :root .profile-meta small { display: none; }
 }
@@ -2027,14 +1927,15 @@
   }
   :root .nav-group { flex-direction: row; gap: 6px; }
   :root .nav-group-toggle, :root .nav-divider, :root .sidebar-bottom .account-email { display: none; }
-  :root .nav-item { width: auto; padding: 8px 13px; border-radius: 999px; font-size: 12px; }
+  :root .nav-item { width: auto; padding: 6px 12px 6px 6px; border-radius: 999px; font-size: 12px; gap: 8px; }
+  :root .nav-icon-badge { width: 24px; height: 24px; border-radius: 999px; }
+  :root .nav-icon-badge svg { width: 13px; height: 13px; }
   :root .sidebar-bottom { margin: 0; padding: 0; }
   :root .sidebar-bottom .nav-item { background: var(--surface-soft); }
   :root .workspace { margin-left: 0; }
   :root header.top-bar { padding: 0 20px; height: 68px; }
   :root .locale-pill { display: none; }
-  :root .page-content { padding: 14px 20px 24px; }
-  :root .context-rail { margin: 0 20px 24px; }
+  :root .page-content { padding: 14px 20px 28px; }
   :root .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :root .dashboard-middle { grid-template-columns: 1fr; }
 }
@@ -2055,8 +1956,6 @@
   :root .page-content { padding: 12px 16px 24px; }
   :root .page-title { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
   :root .page-title h1 { font-size: 26px; }
-  :root .context-rail { margin: 0 16px 22px; padding: 20px 16px; border-radius: 22px; }
-  :root .rail-list { grid-template-columns: 1fr; }
   :root .schedule-strip { grid-template-columns: 1fr; }
   :root .metric-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
   :root .metric-card { padding: 15px; border-radius: 18px; }

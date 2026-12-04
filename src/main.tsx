@@ -7,7 +7,6 @@ import {
   BookOpen,
   Check,
   ChevronDown,
-  ChevronRight,
   ChevronUp,
   Circle,
   Dumbbell,
@@ -31,12 +30,12 @@ const Knowledge = lazy(() => import('./Knowledge').then(module => ({ default: mo
 const Exercise = lazy(() => import('./Exercise').then(module => ({ default: module.Exercise })));
 
 const sections = [
-  { name: 'Overview', group: 'daily', badge: 'O', color: '#63C3C9', tag: 'Home', icon: LayoutDashboard, description: 'Your daily rhythm, in one place.', next: 'Your dashboard will come to life as you start tracking tasks, reading, focus, and spending.' },
-  { name: 'Task manager', group: 'daily', badge: 'T', color: '#6B3654', tag: 'Today', icon: ListTodo, description: 'Make room for what matters.', next: 'Daily tasks, repeating targets, and your weekday and weekend routines are the next section to build.' },
-  { name: 'AI learning', group: 'growth', badge: 'A', color: '#C47AF8', tag: '26 wks', icon: Workflow, description: 'From a first script to real-world automation.', next: 'Your 26-week roadmap, project milestones, and progress tree will live here.' },
-  { name: 'Exercise', group: 'growth', badge: 'E', color: '#95D687', tag: '6 mos', icon: Dumbbell, description: 'Build strength, one good session at a time.', next: 'Your weekly split, movement progressions, and workout logs will live here.' },
-  { name: 'Knowledge', group: 'growth', badge: 'K', color: '#F5B041', tag: '180 days', icon: BookOpen, description: 'Learn a little. Carry it with you.', next: 'Verified Hadiths, Ayahs, Duas, and your reading collection will live here.' },
-  { name: 'Expenses', group: 'daily', badge: 'X', color: '#FF7878', tag: 'Budget', icon: Wallet, description: 'Keep your money in view, one thoughtful entry at a time.', next: '' },
+  { name: 'Overview', group: 'daily', iconColor: '#259BA4', iconBg: '#E6F8F9', activeBg: '#39B6C0', icon: LayoutDashboard, description: 'Your daily rhythm, in one place.', next: 'Your dashboard will come to life as you start tracking tasks, reading, focus, and spending.' },
+  { name: 'Task manager', group: 'daily', iconColor: '#9545DB', iconBg: '#F4E8FF', activeBg: '#B462F2', icon: ListTodo, description: 'Make room for what matters.', next: 'Daily tasks, repeating targets, and your weekday and weekend routines are the next section to build.' },
+  { name: 'AI learning', group: 'growth', iconColor: '#5B5CE6', iconBg: '#ECEEFF', activeBg: '#6C6EF0', icon: Workflow, description: 'From a first script to real-world automation.', next: 'Your 26-week roadmap, project milestones, and progress tree will live here.' },
+  { name: 'Exercise', group: 'growth', iconColor: '#3D9B54', iconBg: '#E6F7E8', activeBg: '#5BC972', icon: Dumbbell, description: 'Build strength, one good session at a time.', next: 'Your weekly split, movement progressions, and workout logs will live here.' },
+  { name: 'Knowledge', group: 'growth', iconColor: '#E58A1E', iconBg: '#FFF4E2', activeBg: '#F59B38', icon: BookOpen, description: 'Learn a little. Carry it with you.', next: 'Verified Hadiths, Ayahs, Duas, and your reading collection will live here.' },
+  { name: 'Expenses', group: 'daily', iconColor: '#E24E5E', iconBg: '#FFECEE', activeBg: '#FF6B6B', icon: Wallet, description: 'Keep your money in view, one thoughtful entry at a time.', next: '' },
 ] as const;
 
 function displayNameFromEmail(email?: string): string {
@@ -59,7 +58,7 @@ function App() {
   const [dailyOpen, setDailyOpen] = useState(true);
   const [growthOpen, setGrowthOpen] = useState(true);
   const [liveSync, setLiveSync] = useState(true);
-  const [railTab, setRailTab] = useState<'stats' | 'spaces'>('spaces');
+  const [statusOpen, setStatusOpen] = useState(false);
   const [jumpQuery, setJumpQuery] = useState('');
 
   useEffect(() => {
@@ -170,6 +169,31 @@ function App() {
     )
     : [];
 
+  const renderNavItem = (i: number) => {
+    const { name, icon: Icon, iconColor, iconBg, activeBg } = sections[i];
+    const active = i === section;
+    return (
+      <button
+        key={name}
+        className={active ? 'nav-item active' : 'nav-item'}
+        aria-current={active ? 'page' : undefined}
+        onClick={() => setSection(i)}
+      >
+        <span
+          className="nav-icon-badge"
+          aria-hidden="true"
+          style={{
+            background: active ? activeBg : iconBg,
+            color: active ? '#ffffff' : iconColor,
+          }}
+        >
+          <Icon size={15}/>
+        </span>
+        {name}
+      </button>
+    );
+  };
+
   return <div className="app-layout">
     <aside className="sidebar">
       <a className="brand" href="/">1Life<span>●</span></a>
@@ -180,10 +204,7 @@ function App() {
             <span>Daily space</span>
             {dailyOpen ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}
           </button>
-          {dailyOpen && dailyIndices.map(i => {
-            const { name, icon: Icon } = sections[i];
-            return <button key={name} className={i === section ? 'nav-item active' : 'nav-item'} aria-current={i === section ? 'page' : undefined} onClick={() => setSection(i)}><Icon size={17}/>{name}</button>;
-          })}
+          {dailyOpen && dailyIndices.map(renderNavItem)}
         </div>
         <div className="nav-divider"/>
         <div className="nav-group">
@@ -191,16 +212,16 @@ function App() {
             <span>Growth</span>
             {growthOpen ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}
           </button>
-          {growthOpen && growthIndices.map(i => {
-            const { name, icon: Icon } = sections[i];
-            return <button key={name} className={i === section ? 'nav-item active' : 'nav-item'} aria-current={i === section ? 'page' : undefined} onClick={() => setSection(i)}><Icon size={17}/>{name}</button>;
-          })}
+          {growthOpen && growthIndices.map(renderNavItem)}
         </div>
       </nav>
       <div className="sidebar-bottom">
         <div className="nav-divider"/>
         <span className="account-email">{session.user.email}</span>
-        <button className="nav-item" disabled={busy} onClick={signOut}><LogOut size={17}/>Sign out</button>
+        <button className="nav-item signout-item" disabled={busy} onClick={signOut}>
+          <span className="nav-icon-badge signout-badge" aria-hidden="true"><LogOut size={15}/></span>
+          Sign out
+        </button>
       </div>
     </aside>
     <main className="workspace">
@@ -245,15 +266,23 @@ function App() {
             <span>Asia/Dhaka</span>
             <ChevronDown size={14}/>
           </span>
-          <button
-            type="button"
-            className="bell-button"
-            aria-label="Toggle workspace highlights"
-            onClick={() => setRailTab(tab => tab === 'spaces' ? 'stats' : 'spaces')}
-          >
-            <Bell size={17}/>
-            <span className="bell-dot" aria-hidden="true"/>
-          </button>
+          <div className="bell-wrap">
+            <button
+              type="button"
+              className="bell-button"
+              aria-label="Workspace status"
+              aria-expanded={statusOpen}
+              onClick={() => setStatusOpen(v => !v)}
+            >
+              <Bell size={17}/>
+              <span className="bell-dot" aria-hidden="true"/>
+            </button>
+            {statusOpen && <div className="status-popover">
+              <span className="status-popover-label">Workspace status</span>
+              <strong>{database === 'ready' ? 'Supabase connected' : database === 'checking' ? 'Checking sync…' : 'Database needs setup'}</strong>
+              <small>{liveSync ? `Live · ${formattedTime} BDT` : 'Quiet mode'} · {formattedDate}</small>
+            </div>}
+          </div>
           <div className="profile-chip">
             <span className="profile-avatar" aria-hidden="true">{avatarInitial}</span>
             <div className="profile-meta">
@@ -264,80 +293,25 @@ function App() {
           </div>
         </div>
       </header>
-      <div className="workspace-body">
-        <div className="page-content">
-          <span className="greeting-eyebrow">👋 Hey {displayName}!</span>
-          <div className="page-title">
-            <div>
-              <h1>{section === 0 ? 'A fresh beginning.' : selected.name}</h1>
-              <p>{selected.description}</p>
-            </div>
-            <div className="period-chip">
-              <span className="date">{formattedDate}</span>
-              <span className="period-badge" aria-hidden="true"><ChevronDown size={14}/></span>
-            </div>
+      <div className="page-content">
+        <span className="greeting-eyebrow">👋 Hey {displayName}!</span>
+        <div className="page-title">
+          <div>
+            <h1>{section === 0 ? 'A fresh beginning.' : selected.name}</h1>
+            <p>{selected.description}</p>
           </div>
-          {error && <p className="message error" role="alert">{error}</p>}{notice && <p className="message" role="status">{notice}</p>}
-          <Suspense fallback={<p className="empty-state" role="status">Opening your space…</p>}>{section === 0 ? <Dashboard key={session.user.id} userId={session.user.id} navigate={setSection}/> : section === 1 ? <TaskManager key={session.user.id} userId={session.user.id}/> : section === 2 ? <Learning key={session.user.id} userId={session.user.id}/> : section === 3 ? <Exercise key={session.user.id} userId={session.user.id}/> : section === 4 ? <Knowledge key={session.user.id} userId={session.user.id}/> : section === 5 ? <Expenses key={session.user.id} userId={session.user.id} navigate={setSection}/> : <><section className="welcome-panel"><div><span className="eyebrow">YOUR 1LIFE JOURNEY</span><h2>Build a life you<br/>feel good about.</h2><p>Make space for learning, movement, and faith.<br/>One intentional day at a time.</p><span className="welcome-tag"><Sprout size={16}/> Rooted in purpose</span></div><div className="growth-art" aria-hidden="true"><div className="orbit one"/><div className="orbit two"/><Sprout size={115} strokeWidth={1}/><span className="spark">✦</span></div></section>
-          <div className="section-heading"><h2>{section === 0 ? 'Your space is taking shape' : 'Coming in its own time'}</h2><span>FOUNDATION · 01</span></div>
-          <div className="foundation-grid"><section className="card"><div className="card-icon"><selected.icon size={23}/></div><h3>{section === 0 ? 'Start with your daily rhythm' : selected.name}</h3><p>{selected.next}</p>{section === 0 && <button className="text-link" onClick={() => setSection(1)}>Explore task manager <ArrowUpRight size={17}/></button>}<span className="subtle-label">Planned section · No activity recorded yet</span></section>
-          <section className="card"><span className="eyebrow">GETTING STARTED</span><h3>A strong foundation</h3><div className="check-row"><Check size={17}/><span>Signed in to your personal account</span></div><div className="check-row">{database === 'ready' ? <Check size={17}/> : <Circle size={17}/>}<span>{database === 'checking' ? 'Checking your database…' : database === 'ready' ? 'Profile connected to Supabase' : 'Database setup needs attention'}</span></div><div className="check-row muted"><Circle size={17}/><span>Set up your first daily targets</span></div>{database === 'missing' && <div className="message error" role="alert">Apply the foundation migration in Supabase SQL Editor, then reload.<details><summary>Connection details</summary>{dbError}</details></div>}</section></div>
-          </>}</Suspense>
-          <footer><Sprout size={16}/><span>Progress begins with showing up.</span><span className="footer-right">1Life · Faith. Focus. Forward.</span></footer>
+          <div className="period-chip">
+            <span className="date">{formattedDate}</span>
+            <span className="period-badge" aria-hidden="true"><ChevronDown size={14}/></span>
+          </div>
         </div>
-        <aside className="context-rail" aria-label="Workspace quick panel">
-          <div className="rail-tabs">
-            <button type="button" aria-pressed={railTab === 'stats'} onClick={() => setRailTab('stats')}>Stats</button>
-            <button type="button" aria-pressed={railTab === 'spaces'} onClick={() => setRailTab('spaces')}>Spaces</button>
-          </div>
-          {railTab === 'spaces' ? (
-            <div className="rail-list">
-              {sections.map((item, i) => (
-                <button
-                  key={item.name}
-                  type="button"
-                  className={i === section ? 'rail-card active' : 'rail-card'}
-                  onClick={() => setSection(i)}
-                >
-                  <div className="rail-card-top">
-                    <span className="rail-avatar" style={{ background: item.color }}>{item.badge}</span>
-                    <span className="rail-time">{item.tag}</span>
-                  </div>
-                  <div className="rail-card-body">
-                    <div>
-                      <strong>{item.name}</strong>
-                      <p>{item.description}</p>
-                    </div>
-                    <ChevronRight size={15}/>
-                  </div>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="rail-list">
-              <div className="rail-stat-card">
-                <span className="rail-stat-label">Workspace sync</span>
-                <strong>{database === 'ready' ? 'Connected' : database === 'checking' ? 'Checking…' : 'Needs setup'}</strong>
-                <small>{liveSync ? `Live · ${formattedTime} BDT` : 'Quiet mode active'}</small>
-              </div>
-              <div className="rail-stat-card">
-                <span className="rail-stat-label">Active section</span>
-                <strong>{selected.name}</strong>
-                <small>{selected.description}</small>
-              </div>
-              <div className="rail-stat-card">
-                <span className="rail-stat-label">Daily intention</span>
-                <strong>Faith. Focus. Forward.</strong>
-                <small>{formattedDate} · Asia/Dhaka</small>
-              </div>
-              <div className="rail-stat-card">
-                <span className="rail-stat-label">Life pillars</span>
-                <strong>6 spaces active</strong>
-                <small>Tasks · Learning · Exercise · Knowledge · Money</small>
-              </div>
-            </div>
-          )}
-        </aside>
+        {error && <p className="message error" role="alert">{error}</p>}{notice && <p className="message" role="status">{notice}</p>}
+        <Suspense fallback={<p className="empty-state" role="status">Opening your space…</p>}>{section === 0 ? <Dashboard key={session.user.id} userId={session.user.id} navigate={setSection}/> : section === 1 ? <TaskManager key={session.user.id} userId={session.user.id}/> : section === 2 ? <Learning key={session.user.id} userId={session.user.id}/> : section === 3 ? <Exercise key={session.user.id} userId={session.user.id}/> : section === 4 ? <Knowledge key={session.user.id} userId={session.user.id}/> : section === 5 ? <Expenses key={session.user.id} userId={session.user.id} navigate={setSection}/> : <><section className="welcome-panel"><div><span className="eyebrow">YOUR 1LIFE JOURNEY</span><h2>Build a life you<br/>feel good about.</h2><p>Make space for learning, movement, and faith.<br/>One intentional day at a time.</p><span className="welcome-tag"><Sprout size={16}/> Rooted in purpose</span></div><div className="growth-art" aria-hidden="true"><div className="orbit one"/><div className="orbit two"/><Sprout size={115} strokeWidth={1}/><span className="spark">✦</span></div></section>
+        <div className="section-heading"><h2>{section === 0 ? 'Your space is taking shape' : 'Coming in its own time'}</h2><span>FOUNDATION · 01</span></div>
+        <div className="foundation-grid"><section className="card"><div className="card-icon"><selected.icon size={23}/></div><h3>{section === 0 ? 'Start with your daily rhythm' : selected.name}</h3><p>{selected.next}</p>{section === 0 && <button className="text-link" onClick={() => setSection(1)}>Explore task manager <ArrowUpRight size={17}/></button>}<span className="subtle-label">Planned section · No activity recorded yet</span></section>
+        <section className="card"><span className="eyebrow">GETTING STARTED</span><h3>A strong foundation</h3><div className="check-row"><Check size={17}/><span>Signed in to your personal account</span></div><div className="check-row">{database === 'ready' ? <Check size={17}/> : <Circle size={17}/>}<span>{database === 'checking' ? 'Checking your database…' : database === 'ready' ? 'Profile connected to Supabase' : 'Database setup needs attention'}</span></div><div className="check-row muted"><Circle size={17}/><span>Set up your first daily targets</span></div>{database === 'missing' && <div className="message error" role="alert">Apply the foundation migration in Supabase SQL Editor, then reload.<details><summary>Connection details</summary>{dbError}</details></div>}</section></div>
+        </>}</Suspense>
+        <footer><Sprout size={16}/><span>Progress begins with showing up.</span><span className="footer-right">1Life · Faith. Focus. Forward.</span></footer>
       </div>
     </main>
   </div>;
