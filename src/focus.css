@@ -1,0 +1,486 @@
+.focus-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.focus-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+  background: #ffffff;
+  border: 1px solid #efeff5;
+  border-radius: 24px;
+  box-shadow: 0 2px 12px rgba(24, 28, 44, 0.025);
+  overflow: hidden;
+  min-height: 620px;
+}
+
+/* LEFT TIMER PANEL */
+.focus-timer-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 28px 32px;
+  border-right: 1px solid #efeff5;
+  min-width: 0;
+}
+
+.focus-timer-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.focus-mode-pills {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.focus-mode-pills button {
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #7c8293;
+  background: #f3f4f8;
+  border: 0;
+  white-space: nowrap;
+}
+.focus-mode-pills button:hover:not(:disabled) {
+  color: #1e2028;
+  background: #eaecf4;
+}
+.focus-mode-pills button[aria-selected="true"] {
+  background: #ebf1ff;
+  color: #4f7cf6;
+  font-weight: 700;
+}
+
+.focus-header-tools {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.focus-timer-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 0 12px;
+  gap: 24px;
+}
+
+.focus-target-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  color: #8b91a2;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+.focus-target-trigger:hover {
+  background: #f7f8fa;
+  color: #1e2028;
+}
+
+.focus-ring-wrap {
+  position: relative;
+  width: 264px;
+  height: 264px;
+  display: grid;
+  place-items: center;
+}
+
+.focus-ring-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.focus-ring-track {
+  fill: none;
+  stroke: #eceef4;
+  stroke-width: 4;
+}
+
+.focus-ring-arc {
+  fill: none;
+  stroke: #5b86f7;
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s linear;
+}
+.focus-ring-arc.active {
+  stroke: #4f7cf6;
+}
+
+.focus-clock-readout {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.focus-clock-digits {
+  font-size: 54px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #1e2028;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.focus-clock-state {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4f7cf6;
+}
+
+.focus-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.focus-start-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 148px;
+  padding: 13px 34px;
+  border-radius: 999px;
+  background: #5584f7;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(85, 132, 247, 0.25);
+}
+.focus-start-btn:hover:not(:disabled) {
+  background: #4272eb;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(85, 132, 247, 0.32);
+}
+
+.focus-running-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.focus-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #f3f4f8;
+  color: #3d4354;
+  font-size: 13px;
+  font-weight: 600;
+}
+.focus-secondary-btn.save:hover:not(:disabled) {
+  background: #e6f7e2;
+  color: #3d9b54;
+}
+
+.focus-reset-btn {
+  background: #f7f8fa;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+
+.focus-presets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.focus-preset {
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f7f8fa;
+  color: #8b91a2;
+}
+.focus-preset:hover {
+  background: #ebf1ff;
+  color: #4f7cf6;
+}
+.focus-preset.active {
+  background: #ebf1ff;
+  color: #4f7cf6;
+}
+
+/* RIGHT SUMMARY & TIMELINE PANEL */
+.focus-summary-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 26px 28px;
+  gap: 28px;
+  min-width: 0;
+  background: #ffffff;
+}
+
+.focus-overview-block h2,
+.focus-record-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e2028;
+  margin: 0 0 16px;
+}
+
+.focus-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.focus-kpi-card {
+  background: #f6f7f9;
+  border-radius: 14px;
+  padding: 15px 16px;
+  min-width: 0;
+}
+
+.focus-kpi-card span {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #8b91a2;
+  margin-bottom: 10px;
+}
+
+.focus-kpi-card strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e2028;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.focus-kpi-card strong small {
+  font-size: 13px;
+  font-weight: 500;
+  color: #4e5466;
+  margin-left: 2px;
+}
+
+.focus-record-block {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.focus-record-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.focus-record-header h2 {
+  margin: 0;
+}
+
+.focus-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: 430px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #e2e5ef transparent;
+}
+
+.focus-day-group h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8b91a2;
+  margin: 0 0 12px;
+}
+
+.focus-day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.focus-record-item {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.focus-timeline-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 24px;
+  flex-shrink: 0;
+}
+
+.focus-timeline-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e6eeff;
+  color: #4f7cf6;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.focus-timeline-line {
+  width: 1.5px;
+  flex: 1;
+  min-height: 12px;
+  background: #e8ecf7;
+  margin: 3px 0;
+}
+
+.focus-timeline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid #769cf9;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.focus-record-body {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 4px;
+}
+
+.focus-record-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #9ba1b0;
+  line-height: 24px;
+}
+
+.focus-record-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.focus-record-right strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8b91a2;
+  margin-right: 2px;
+}
+
+.focus-row-action {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 8px !important;
+  opacity: 0.55;
+}
+.focus-record-item:hover .focus-row-action,
+.focus-row-action:focus-visible {
+  opacity: 1;
+}
+
+.focus-record-title {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e2028;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.focus-empty {
+  padding: 28px 12px;
+}
+
+.focus-task-picks {
+  margin-top: 4px;
+}
+.focus-task-picks > span {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b91a2;
+  margin-bottom: 8px;
+}
+.focus-task-picks > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.focus-task-picks button {
+  font-size: 11px;
+  padding: 6px 12px;
+}
+
+@media (max-width: 980px) {
+  .focus-split {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .focus-timer-panel {
+    border-right: 0;
+    border-bottom: 1px solid #efeff5;
+    padding: 22px 20px 28px;
+  }
+  .focus-summary-panel {
+    padding: 22px 20px 24px;
+  }
+  .focus-timeline {
+    max-height: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .focus-timer-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .focus-mode-pills {
+    grid-column: auto;
+  }
+  .focus-mode-pills button {
+    padding: 7px 13px;
+    font-size: 12px;
+  }
+  .focus-ring-wrap {
+    width: 224px;
+    height: 224px;
+  }
+  .focus-clock-digits {
+    font-size: 44px;
+  }
+  .focus-kpi-card strong {
+    font-size: 20px;
+  }
+}
