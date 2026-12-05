@@ -116,7 +116,16 @@ function App() {
       setSession(current); setLoading(false);
       if (event === 'PASSWORD_RECOVERY') setMode('recovery');
     });
-    supabase.auth.getSession().then(({ error }) => { if (error) { setError(error.message); setLoading(false); } }).catch((e: Error) => { setError(e.message); setLoading(false); });
+    supabase.auth.getSession()
+      .then(({ data: sessionData, error }) => {
+        if (error) setError(error.message);
+        else setSession(sessionData.session);
+        setLoading(false);
+      })
+      .catch((e: Error) => {
+        setError(e.message);
+        setLoading(false);
+      });
     return () => { data.subscription.unsubscribe(); clearInterval(timer); };
   }, []);
 
