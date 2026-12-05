@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   ListTodo,
   LogOut,
+  NotebookPen,
   Search,
   Sprout,
   Timer,
@@ -30,6 +31,7 @@ import { Learning } from './Learning';
 import { Knowledge } from './Knowledge';
 import { Exercise } from './Exercise';
 import { Focus } from './Focus';
+import { Journal } from './Journal';
 import './modern.css';
 
 if (typeof window !== 'undefined') {
@@ -81,6 +83,7 @@ const sections = [
   { name: 'Knowledge', group: 'growth', iconColor: '#E58A1E', iconBg: '#FFF4E2', activeBg: '#F59B38', icon: BookOpen, description: 'Learn a little. Carry it with you.', next: 'Verified Hadiths, Ayahs, Duas, and your reading collection will live here.' },
   { name: 'Expenses', group: 'daily', iconColor: '#E24E5E', iconBg: '#FFECEE', activeBg: '#FF6B6B', icon: Wallet, description: 'Keep your money in view, one thoughtful entry at a time.', next: '' },
   { name: 'Focus', group: 'daily', iconColor: '#4F7CF6', iconBg: '#EBF1FF', activeBg: '#5584F7', icon: Timer, description: 'Stay present, one focused block at a time.', next: '' },
+  { name: 'Journal', group: 'daily', iconColor: '#D98218', iconBg: '#FFF3DD', activeBg: '#F59B38', icon: NotebookPen, description: 'Capture thoughts, checklists, and reflections.', next: '' },
 ] as const;
 
 function displayNameFromEmail(email?: string): string {
@@ -206,7 +209,7 @@ function App() {
   const avatarInitial = displayName[0]?.toUpperCase() || 'U';
   const formattedDate = today.toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   const formattedTime = today.toLocaleTimeString('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: true });
-  const dailyIndices = [0, 1, 6, 5];
+  const dailyIndices = [0, 1, 6, 7, 5];
   const growthIndices = [2, 3, 4];
   const filteredJump = jumpQuery.trim()
     ? sections.map((item, idx) => ({ ...item, idx })).filter(item =>
@@ -351,7 +354,7 @@ function App() {
           </div>
         </div>
         {error && <p className="message error" role="alert">{error}</p>}{notice && <p className="message" role="status">{notice}</p>}
-        <SectionErrorBoundary resetKey={`${session.user.id}-${section}`}>{section === 0 ? <Dashboard key={session.user.id} userId={session.user.id} navigate={setSection}/> : section === 1 ? <TaskManager key={session.user.id} userId={session.user.id}/> : section === 2 ? <Learning key={session.user.id} userId={session.user.id}/> : section === 3 ? <Exercise key={session.user.id} userId={session.user.id}/> : section === 4 ? <Knowledge key={session.user.id} userId={session.user.id}/> : section === 5 ? <Expenses key={session.user.id} userId={session.user.id} navigate={setSection}/> : section === 6 ? <Focus key={session.user.id} userId={session.user.id}/> : <><section className="welcome-panel"><div><span className="eyebrow">YOUR 1LIFE JOURNEY</span><h2>Build a life you<br/>feel good about.</h2><p>Make space for learning, movement, and faith.<br/>One intentional day at a time.</p><span className="welcome-tag"><Sprout size={16}/> Rooted in purpose</span></div><div className="growth-art" aria-hidden="true"><div className="orbit one"/><div className="orbit two"/><Sprout size={115} strokeWidth={1}/><span className="spark">✦</span></div></section>
+        <SectionErrorBoundary resetKey={`${session.user.id}-${section}`}>{section === 0 ? <Dashboard key={session.user.id} userId={session.user.id} navigate={setSection}/> : section === 1 ? <TaskManager key={session.user.id} userId={session.user.id}/> : section === 2 ? <Learning key={session.user.id} userId={session.user.id}/> : section === 3 ? <Exercise key={session.user.id} userId={session.user.id}/> : section === 4 ? <Knowledge key={session.user.id} userId={session.user.id}/> : section === 5 ? <Expenses key={session.user.id} userId={session.user.id} navigate={setSection}/> : section === 6 ? <Focus key={session.user.id} userId={session.user.id}/> : section === 7 ? <Journal key={session.user.id} userId={session.user.id}/> : <><section className="welcome-panel"><div><span className="eyebrow">YOUR 1LIFE JOURNEY</span><h2>Build a life you<br/>feel good about.</h2><p>Make space for learning, movement, and faith.<br/>One intentional day at a time.</p><span className="welcome-tag"><Sprout size={16}/> Rooted in purpose</span></div><div className="growth-art" aria-hidden="true"><div className="orbit one"/><div className="orbit two"/><Sprout size={115} strokeWidth={1}/><span className="spark">✦</span></div></section>
         <div className="section-heading"><h2>{section === 0 ? 'Your space is taking shape' : 'Coming in its own time'}</h2><span>FOUNDATION · 01</span></div>
         <div className="foundation-grid"><section className="card"><div className="card-icon"><selected.icon size={23}/></div><h3>{section === 0 ? 'Start with your daily rhythm' : selected.name}</h3><p>{selected.next}</p>{section === 0 && <button className="text-link" onClick={() => setSection(1)}>Explore task manager <ArrowUpRight size={17}/></button>}<span className="subtle-label">Planned section · No activity recorded yet</span></section>
         <section className="card"><span className="eyebrow">GETTING STARTED</span><h3>A strong foundation</h3><div className="check-row"><Check size={17}/><span>Signed in to your personal account</span></div><div className="check-row">{database === 'ready' ? <Check size={17}/> : <Circle size={17}/>}<span>{database === 'checking' ? 'Checking your database…' : database === 'ready' ? 'Profile connected to Supabase' : 'Database setup needs attention'}</span></div><div className="check-row muted"><Circle size={17}/><span>Set up your first daily targets</span></div>{database === 'missing' && <div className="message error" role="alert">Apply the foundation migration in Supabase SQL Editor, then reload.<details><summary>Connection details</summary>{dbError}</details></div>}</section></div>
