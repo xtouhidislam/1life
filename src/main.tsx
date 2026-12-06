@@ -32,6 +32,7 @@ import { Knowledge } from './Knowledge';
 import { Exercise } from './Exercise';
 import { Focus } from './Focus';
 import { Journal } from './Journal';
+import { BrandLogo, BrandMark } from './BrandLogo';
 import './modern.css';
 
 if (typeof window !== 'undefined') {
@@ -172,10 +173,10 @@ function App() {
     if (error) setError(error.message); else { setMode('login'); setNotice(''); setError(''); }
   }
 
-  if (loading) return <div className="loading" role="status"><Sprout size={32}/> Opening your space…</div>;
+  if (loading) return <div className="loading" role="status"><BrandMark size={30}/> Opening your space…</div>;
   if (!session || mode === 'recovery') return <div className="auth-layout">
     <section className="auth-story">
-      <a className="brand" href="/">1Life<span>●</span></a>
+      <a className="brand" href="/" aria-label="1Life"><BrandLogo height={44}/></a>
       <div>
         <span className="eyebrow">A LITTLE MORE INTENTIONAL</span>
         <h1>One life.<br/>Every day counts.</h1>
@@ -201,7 +202,7 @@ function App() {
       </div>
       <span className="small">YOUR EVERYDAY, WITH PURPOSE</span>
     </section>
-    <main className="auth-main"><div className="auth-card"><div className="plant"><Sprout size={26}/></div><span className="eyebrow">WELCOME TO YOUR SPACE</span><h2>{mode === 'signup' ? 'Start your next chapter.' : mode === 'reset' ? 'A fresh start.' : mode === 'recovery' ? 'Choose a new password.' : 'Welcome back.'}</h2><p>{mode === 'signup' ? 'Small steps. A meaningful life.' : mode === 'reset' ? 'We’ll send a password reset link to your email.' : mode === 'recovery' ? 'Use at least eight characters.' : 'Take a breath. Pick up where you left off.'}</p>
+    <main className="auth-main"><div className="auth-card"><div className="plant"><BrandMark size={28}/></div><span className="eyebrow">WELCOME TO YOUR SPACE</span><h2>{mode === 'signup' ? 'Start your next chapter.' : mode === 'reset' ? 'A fresh start.' : mode === 'recovery' ? 'Choose a new password.' : 'Welcome back.'}</h2><p>{mode === 'signup' ? 'Small steps. A meaningful life.' : mode === 'reset' ? 'We’ll send a password reset link to your email.' : mode === 'recovery' ? 'Use at least eight characters.' : 'Take a breath. Pick up where you left off.'}</p>
       <form onSubmit={authenticate}>
         {mode !== 'recovery' && <label>Email address<input required type="email" name="email" autoComplete="email" placeholder="you@example.com"/></label>}
         {mode !== 'reset' && <label>Password<input required type="password" name="password" minLength={mode === 'login' ? 1 : 8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder="Your password"/></label>}
@@ -253,7 +254,7 @@ function App() {
 
   return <div className="app-layout">
     <aside className="sidebar">
-      <a className="brand" href="/">1Life<span>●</span></a>
+      <a className="brand" href="/" aria-label="1Life"><BrandLogo height={38}/></a>
       <span className="workspace-label">YOUR PERSONAL SPACE</span>
       <nav aria-label="Main navigation">
         <div className="nav-group">

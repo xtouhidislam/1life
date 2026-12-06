@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="oneStem" x1="28" y1="22" x2="90" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4816F4"/>
+      <stop offset="55%" stop-color="#6B21FA"/>
+      <stop offset="100%" stop-color="#BD4AFF"/>
+    </linearGradient>
+    <linearGradient id="oneFold" x1="58" y1="30" x2="48" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D07DB" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#4B14F2" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="oneArm" x1="16" y1="54" x2="88" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DA72FF"/>
+      <stop offset="55%" stop-color="#9A36FF"/>
+      <stop offset="100%" stop-color="#631DF7"/>
+    </linearGradient>
+    <linearGradient id="oneHighlight" x1="42" y1="106" x2="92" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C956FF"/>
+      <stop offset="100%" stop-color="#872BFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="stemClip">
+      <path d="M52 24 C52 17 58 11 66 11 L78 11 C86 11 92 17 92 25 L92 84 C92 90 88 95 83 98 L65 108 C58 112 52 108 52 100 Z"/>
+    </clipPath>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="#FFFFFF"/>
+  <g clip-path="url(#stemClip)">
+    <rect x="48" y="8" width="50" height="106" fill="url(#oneStem)"/>
+    <path d="M48 52 L96 26 L96 64 L48 90 Z" fill="url(#oneFold)"/>
+    <path d="M48 86 L96 58 L96 112 L48 112 Z" fill="url(#oneHighlight)"/>
+  </g>
+  <path d="M16 42 C11 45 9 52 13 58 C17 64 24 65 30 62 L81 33 C89 29 93 22 89 15 C85 9 77 7 69 11 Z" fill="url(#oneArm)"/>
+</svg>
