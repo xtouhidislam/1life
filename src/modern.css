@@ -302,163 +302,6 @@
 :root .top-search-results strong { font-size: 13px; color: var(--ink); font-weight: 600; }
 :root .top-search-results span { font-size: 11px; color: var(--muted); }
 
-:root .top-bar-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-shrink: 0;
-}
-
-:root .live-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  background: transparent;
-  padding: 4px 2px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-:root .live-track {
-  width: 38px;
-  height: 22px;
-  border-radius: 999px;
-  background: #e2e5ef;
-  padding: 3px;
-  display: flex;
-  align-items: center;
-  transition: background 0.18s ease;
-}
-:root .live-toggle.on .live-track { background: #c9f2e1; }
-:root .live-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #9aa0b0;
-  transition: transform 0.18s ease, background 0.18s ease;
-}
-:root .live-toggle.on .live-thumb {
-  transform: translateX(16px);
-  background: var(--mint-toggle);
-}
-
-:root .locale-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: #fff;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-soft);
-  white-space: nowrap;
-}
-:root .locale-pill svg { color: var(--muted); }
-
-:root .bell-wrap {
-  position: relative;
-}
-:root .bell-button {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
-  background: var(--surface-soft);
-  color: #464b5c;
-  display: grid;
-  place-items: center;
-}
-:root .bell-button:hover { background: var(--lavender-soft); color: var(--lavender-deep); }
-:root .bell-dot {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #cf7cf7;
-  border: 2px solid #fff;
-}
-:root .status-popover {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: 240px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 14px 16px;
-  box-shadow: 0 14px 36px rgba(24, 28, 44, 0.09);
-  z-index: 30;
-}
-:root .status-popover-label {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--apricot);
-  margin-bottom: 5px;
-}
-:root .status-popover strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 4px;
-}
-:root .status-popover small {
-  display: block;
-  font-size: 11px;
-  color: var(--muted);
-}
-
-:root .profile-chip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 12px 5px 6px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #fff;
-  max-width: 210px;
-}
-:root .profile-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #c47af8, #63c3c9);
-  color: #fff;
-  font-weight: 700;
-  font-size: 14px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-:root .profile-meta {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-:root .profile-meta strong {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-:root .profile-meta small {
-  font-size: 10px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-:root .profile-caret { color: var(--muted); flex-shrink: 0; }
-
 /* ===================== PAGE CONTENT AREA ===================== */
 :root .page-content {
   width: 100%;
@@ -1940,7 +1783,6 @@
   :root .sidebar-bottom .nav-item { background: var(--surface-soft); }
   :root .workspace { margin-left: 0; }
   :root header.top-bar { padding: 0 16px; height: 66px; }
-  :root .locale-pill { display: none; }
   :root .page-content { padding: 12px 16px 26px; }
   :root .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :root .dashboard-middle { grid-template-columns: 1fr; }
@@ -1956,9 +1798,6 @@
     position: static;
   }
   :root .top-search-wrap { max-width: none; flex: 1 1 100%; }
-  :root .top-bar-right { width: 100%; justify-content: space-between; gap: 8px; }
-  :root .profile-chip { max-width: 150px; padding: 4px 8px 4px 5px; }
-  :root .profile-avatar { width: 28px; height: 28px; font-size: 12px; }
   :root .page-content { padding: 10px 12px 22px; }
   :root .page-title { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
   :root .page-title h1 { font-size: 26px; }

@@ -4,7 +4,6 @@ import { createRoot } from 'react-dom/client';
 import type { Session } from '@supabase/supabase-js';
 import {
   ArrowUpRight,
-  Bell,
   BookOpen,
   Check,
   ChevronDown,
@@ -106,8 +105,6 @@ function App() {
   const [today, setToday] = useState(new Date());
   const [dailyOpen, setDailyOpen] = useState(true);
   const [growthOpen, setGrowthOpen] = useState(true);
-  const [liveSync, setLiveSync] = useState(true);
-  const [statusOpen, setStatusOpen] = useState(false);
   const [jumpQuery, setJumpQuery] = useState('');
 
   useEffect(() => {
@@ -216,9 +213,7 @@ function App() {
 
   const selected = sections[section];
   const displayName = displayNameFromEmail(session.user.email);
-  const avatarInitial = displayName[0]?.toUpperCase() || 'U';
   const formattedDate = today.toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  const formattedTime = today.toLocaleTimeString('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: true });
   const dailyIndices = [0, 1, 6, 7, 5];
   const growthIndices = [2, 3, 4];
   const filteredJump = jumpQuery.trim()
@@ -308,47 +303,6 @@ function App() {
               </button>
             ))}
           </div>}
-        </div>
-        <div className="top-bar-right">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={liveSync}
-            className={liveSync ? 'live-toggle on' : 'live-toggle'}
-            onClick={() => setLiveSync(v => !v)}
-          >
-            <span className="live-track"><span className="live-thumb"/></span>
-            <span>Live</span>
-          </button>
-          <span className="locale-pill">
-            <span>Asia/Dhaka</span>
-            <ChevronDown size={14}/>
-          </span>
-          <div className="bell-wrap">
-            <button
-              type="button"
-              className="bell-button"
-              aria-label="Workspace status"
-              aria-expanded={statusOpen}
-              onClick={() => setStatusOpen(v => !v)}
-            >
-              <Bell size={17}/>
-              <span className="bell-dot" aria-hidden="true"/>
-            </button>
-            {statusOpen && <div className="status-popover">
-              <span className="status-popover-label">Workspace status</span>
-              <strong>{database === 'ready' ? 'Supabase connected' : database === 'checking' ? 'Checking sync…' : 'Database needs setup'}</strong>
-              <small>{liveSync ? `Live · ${formattedTime} BDT` : 'Quiet mode'} · {formattedDate}</small>
-            </div>}
-          </div>
-          <div className="profile-chip">
-            <span className="profile-avatar" aria-hidden="true">{avatarInitial}</span>
-            <div className="profile-meta">
-              <strong>{displayName}</strong>
-              <small>{session.user.email}</small>
-            </div>
-            <ChevronDown size={14} className="profile-caret" aria-hidden="true"/>
-          </div>
         </div>
       </header>
       <div className="page-content">
