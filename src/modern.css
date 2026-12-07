@@ -565,11 +565,11 @@
   border-bottom: 0;
 }
 
-:root .learning-tabs {
+:root :is(.learning-tabs, .exercise-tabs) {
   overflow-y: hidden;
   scrollbar-width: none;
 }
-:root .learning-tabs::-webkit-scrollbar {
+:root :is(.learning-tabs, .exercise-tabs)::-webkit-scrollbar {
   display: none;
 }
 
