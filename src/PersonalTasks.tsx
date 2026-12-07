@@ -456,7 +456,7 @@ export function PersonalTasks({ userId }: { userId: string }) {
       )}
 
       {editor && (
-        <Modal title={`${editor.task || editor.subtask ? 'Edit' : 'Add'} ${editor.kind === 'task' ? 'category' : 'subtask'}`} onClose={() => { if (!saving) setEditor(null); }}>
+        <Modal title={`${(editor.kind === 'task' ? editor.task : editor.subtask) ? 'Edit' : 'Add'} ${editor.kind === 'task' ? 'category' : 'subtask'}`} onClose={() => { if (!saving) setEditor(null); }}>
           <form onSubmit={saveEditor}>
             <fieldset disabled={saving} className="personal-task-fieldset">
               <label>
