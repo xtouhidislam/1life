@@ -480,6 +480,14 @@
   .focus-clock-digits {
     font-size: 44px;
   }
+  .focus-presets {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .focus-record-meta {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
   .focus-kpi-card strong {
     font-size: 20px;
   }

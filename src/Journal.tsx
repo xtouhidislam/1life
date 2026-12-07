@@ -125,8 +125,14 @@ export function Journal({ userId }: { userId: string }) {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortField>('updated_at');
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
-  const [showFolders, setShowFolders] = useState(true);
+  const [showFolders, setShowFolders] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth > 1120));
   const [mobileView, setMobileView] = useState<'list' | 'editor'>('list');
+
+  const closeFoldersOnCompact = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 1120) {
+      setShowFolders(false);
+    }
+  };
 
   // Editor UI state
   const [showFormatBar, setShowFormatBar] = useState(true);
@@ -942,7 +948,7 @@ export function Journal({ userId }: { userId: string }) {
               <button
                 type="button"
                 className={selectedFolder === 'all' && !selectedTag ? 'notes-folder-item active' : 'notes-folder-item'}
-                onClick={() => { setSelectedFolder('all'); setSelectedTag(''); setMobileView('list'); }}
+                onClick={() => { setSelectedFolder('all'); setSelectedTag(''); setMobileView('list'); closeFoldersOnCompact(); }}
               >
                 <FileText size={15}/>
                 <span>All Notes</span>
@@ -952,7 +958,7 @@ export function Journal({ userId }: { userId: string }) {
               <button
                 type="button"
                 className={selectedFolder === 'pinned' && !selectedTag ? 'notes-folder-item active' : 'notes-folder-item'}
-                onClick={() => { setSelectedFolder('pinned'); setSelectedTag(''); setMobileView('list'); }}
+                onClick={() => { setSelectedFolder('pinned'); setSelectedTag(''); setMobileView('list'); closeFoldersOnCompact(); }}
               >
                 <Pin size={15}/>
                 <span>Pinned</span>
@@ -969,7 +975,7 @@ export function Journal({ userId }: { userId: string }) {
                     <button
                       type="button"
                       className="notes-folder-item"
-                      onClick={() => { setSelectedFolder(folder.id); setSelectedTag(''); setMobileView('list'); }}
+                      onClick={() => { setSelectedFolder(folder.id); setSelectedTag(''); setMobileView('list'); closeFoldersOnCompact(); }}
                     >
                       <Folder size={15}/>
                       <span>{folder.name}</span>
@@ -1002,7 +1008,7 @@ export function Journal({ userId }: { userId: string }) {
               <button
                 type="button"
                 className={selectedFolder === 'trash' ? 'notes-folder-item trash active' : 'notes-folder-item trash'}
-                onClick={() => { setSelectedFolder('trash'); setSelectedTag(''); setMobileView('list'); }}
+                onClick={() => { setSelectedFolder('trash'); setSelectedTag(''); setMobileView('list'); closeFoldersOnCompact(); }}
               >
                 <Trash2 size={15}/>
                 <span>Recently Deleted</span>
@@ -1023,6 +1029,7 @@ export function Journal({ userId }: { userId: string }) {
                         setSelectedTag(prev => (prev === tag ? '' : tag));
                         if (selectedFolder === 'trash') setSelectedFolder('all');
                         setMobileView('list');
+                        closeFoldersOnCompact();
                       }}
                     >
                       <Hash size={11}/>

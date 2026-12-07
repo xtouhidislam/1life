@@ -1773,13 +1773,16 @@
     gap: 6px;
     overflow-x: auto;
     padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
+  :root .sidebar nav::-webkit-scrollbar { display: none; }
   :root .nav-group { flex-direction: row; gap: 6px; }
   :root .nav-group-toggle, :root .nav-divider, :root .sidebar-bottom .account-email { display: none; }
-  :root .nav-item { width: auto; padding: 6px 12px 6px 6px; border-radius: 999px; font-size: 12px; gap: 8px; }
+  :root .nav-item { width: auto; flex-shrink: 0; padding: 6px 12px 6px 6px; border-radius: 999px; font-size: 12px; gap: 8px; }
   :root .nav-icon-badge { width: 24px; height: 24px; border-radius: 999px; }
   :root .nav-icon-badge svg { width: 13px; height: 13px; }
-  :root .sidebar-bottom { margin: 0; padding: 0; }
+  :root .sidebar-bottom { position: static; margin: 0; padding: 0; flex-shrink: 0; }
   :root .sidebar-bottom .nav-item { background: var(--surface-soft); }
   :root .workspace { margin-left: 0; }
   :root header.top-bar { padding: 0 16px; height: 66px; }
@@ -1790,21 +1793,23 @@
 
 @media (max-width: 600px) {
   :root .sidebar { padding: 14px 16px; gap: 10px; }
+  :root .sidebar-bottom { position: static; }
   :root header.top-bar {
     padding: 10px 16px;
     height: auto;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 10px;
     position: static;
   }
-  :root .top-search-wrap { max-width: none; flex: 1 1 100%; }
+  :root .top-search-wrap { max-width: none; flex: 1 1 auto; min-width: 0; }
+  :root .top-search-results { max-height: 60vh; overflow-y: auto; }
   :root .page-content { padding: 10px 12px 22px; }
   :root .page-title { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
   :root .page-title h1 { font-size: 26px; }
   :root .schedule-strip { grid-template-columns: 1fr; }
   :root .metric-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-  :root .metric-card { padding: 15px; border-radius: 18px; }
-  :root .metric-card > strong { font-size: 22px; }
+  :root .metric-card { padding: 14px; border-radius: 18px; }
+  :root .metric-card > strong { font-size: clamp(18px, 5vw, 22px); }
   :root :is(.dash-card, .task-surface, .knowledge-card, .expense-card, .exercise-card, .week-detail, .learning-tree) {
     padding: 18px 15px;
     border-radius: 20px;
@@ -1813,18 +1818,56 @@
     padding: 20px 18px;
     border-radius: 20px;
   }
+  :root :is(.knowledge-hero, .exercise-hero) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  :root .exercise-hero-action {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
   :root .growth-visual { flex-direction: column; align-items: flex-start; gap: 16px; }
   :root .score-pair { width: 100%; }
   :root .week-bars { gap: 8px; padding: 14px 6px 4px; }
   :root .bar-track { max-width: 24px; }
+  :root .quick-actions > button { font-size: 12px; padding: 9px 13px; }
   :root :is(.task-tabs, .knowledge-tabs, .journal-tabs, .learning-tabs, .exercise-tabs) { gap: 16px; }
   :root :is(.task-tabs, .knowledge-tabs, .journal-tabs, .learning-tabs, .exercise-tabs) > button { font-size: 12px; }
+  :root .task-toolbar { flex-wrap: wrap; gap: 12px; }
+  :root .date-controls { flex-wrap: wrap; gap: 6px; }
+  :root .task-total { flex-basis: 100%; margin-left: 0; font-size: 11px; }
+  :root .filter-row { flex-wrap: wrap; gap: 6px; }
+  :root .task-copy h3 { font-size: 13px; }
+  :root .task-meta { font-size: 11px; }
+  :root .row-actions { flex-direction: row; gap: 2px; }
+  :root .week-list { grid-template-columns: 1fr; max-height: 240px; padding: 14px; }
+  :root .week-picker > span:nth-child(2) { font-size: 12px; }
+  :root .movement-grid,
+  :root .weekly-exercise-grid { grid-template-columns: 1fr; }
+  :root .set-adder { flex-wrap: wrap; }
+  :root .workout-set-editor > div { flex-wrap: wrap; }
+  :root .knowledge-filters form { flex: 1 1 100%; }
+  :root .knowledge-filters select { flex: 1 1 140px; font-size: 12px; }
+  :root .knowledge-entry-actions { flex-wrap: wrap; align-items: center; }
+  :root .expense-week-grid { grid-template-columns: 1fr; }
+  :root .transaction-filters > label { flex: 1 1 calc(50% - 6px); min-width: 120px; }
+  :root .transaction-filters form { flex: 1 1 100%; }
+  :root .transaction-filters select,
+  :root .transaction-filters input { font-size: 12px; }
+  :root .expense-row > strong { font-size: 13px; }
+  :root .transaction-copy h3 { font-size: 13px; }
   :root .auth-layout { display: block; min-height: 100vh; }
   :root .auth-story { min-height: auto; padding: 28px 20px; border-right: 0; border-bottom: 1px solid var(--line); }
   :root .auth-story h1 { font-size: 34px; }
   :root .auth-preview { display: none; }
-  :root .auth-main { padding: 32px 20px; }
+  :root .auth-main { padding: 56px 20px 36px; }
   :root .task-dialog { padding: 20px 18px; border-radius: 20px; }
+  :root .task-dialog .form-columns { grid-template-columns: 1fr; gap: 0; }
+  :root .task-dialog .day-picker { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  :root .modal-actions { flex-wrap: wrap; }
   :root .journal-row { flex-wrap: wrap; }
   :root .journal-copy { min-width: 110px; }
 }

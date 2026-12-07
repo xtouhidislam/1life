@@ -879,7 +879,8 @@
   .notes-shell,
   .notes-shell.no-folders {
     grid-template-columns: 1fr;
-    min-height: 540px;
+    min-height: 500px;
+    border-radius: 20px;
   }
   .notes-shell.mobile-list .notes-editor-pane {
     display: none;
@@ -894,11 +895,26 @@
   .notes-list-pane {
     border-right: 0;
   }
+  .notes-folder-actions {
+    display: flex;
+  }
   .notes-canvas-scroll {
-    padding: 16px 18px 24px;
+    padding: 16px 16px 24px;
   }
   .notes-editor-toolbar,
   .notes-format-bar {
-    padding: 10px 14px;
+    padding: 10px 12px;
+  }
+  .notes-rich-canvas {
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 480px) {
+  .notes-scroll-area.grid-view .notes-group-cards {
+    grid-template-columns: 1fr;
+  }
+  .notes-folder-select {
+    max-width: 120px;
   }
 }
