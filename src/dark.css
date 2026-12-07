@@ -960,6 +960,11 @@
   background: var(--card-bg);
 }
 
+:root[data-theme="dark"] .notes-editor-toolbar {
+  background: var(--card-bg);
+  color: var(--ink-soft);
+}
+
 :root[data-theme="dark"] .notes-editor-toolbar,
 :root[data-theme="dark"] .notes-format-bar {
   border-bottom-color: var(--line);
