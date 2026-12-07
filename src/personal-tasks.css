@@ -8,6 +8,13 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 18px;
+  height: auto;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card-bg, var(--canvas));
+  color: var(--ink);
+  font-size: inherit;
   margin-bottom: 4px;
 }
 
@@ -104,7 +111,13 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  height: auto;
   padding: 11px 12px 11px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
 }
 
 .personal-task-drag-handle {
@@ -407,4 +420,20 @@
   .personal-tasks-header {
     flex-direction: column;
   }
+}
+
+:root:has(.task-manager) {
+  scrollbar-width: none;
+}
+
+:root:has(.task-manager)::-webkit-scrollbar {
+  display: none;
+}
+
+:root .task-manager .task-tabs {
+  scrollbar-width: none;
+}
+
+:root .task-manager .task-tabs::-webkit-scrollbar {
+  display: none;
 }
