@@ -565,6 +565,14 @@
   border-bottom: 0;
 }
 
+:root .learning-tabs {
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+:root .learning-tabs::-webkit-scrollbar {
+  display: none;
+}
+
 :root .empty-state {
   color: var(--muted);
   font-size: 13px;
