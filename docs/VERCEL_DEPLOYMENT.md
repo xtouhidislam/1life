@@ -63,6 +63,8 @@ After applying migration 009, open Journal on the device that has local notes wh
 
 To enable custom task categories and linked focus statistics, apply the complete `supabase/migrations/202612080010_personal_tasks.sql` migration once after 009. Then refresh the deployed app and use **Task manager → My tasks**.
 
+To delete repeating targets instead of archiving them, apply `supabase/migrations/202612080011_task_template_delete.sql` once after 010. The target is removed while its existing daily task history is retained.
+
 ## 5. Verify the production app
 
 Use the actual Vercel URL, not localhost, for these checks:

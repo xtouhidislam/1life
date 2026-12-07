@@ -20,7 +20,14 @@ const assert = require('node:assert/strict');
       const method = request.method();
       const send = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
       if (url.pathname.includes('/auth/')) return send(user);
-      if (url.pathname.includes('/rpc/')) return fail ? send({ message: 'Function missing', code: 'PGRST202' }, 404) : send(null);
+      if (url.pathname.includes('/rpc/')) {
+        if (fail) return send({ message: 'Function missing', code: 'PGRST202' }, 404);
+        if (url.pathname.endsWith('/rpc/delete_task_template')) {
+          const { p_template_id } = request.postDataJSON();
+          templates = templates.filter(template => template.id !== p_template_id);
+        }
+        return send(null);
+      }
       const table = url.pathname.split('/').pop();
       if (table === 'profiles') return send(null, 201);
       let rows = table === 'task_items' ? items : table === 'task_templates' ? templates : blocks;
@@ -76,8 +83,8 @@ const assert = require('node:assert/strict');
     await page.getByLabel('Title', { exact: true }).fill('Read 12 pages');
     await page.getByRole('button', { name: 'Save changes' }).click();
     await page.getByRole('heading', { name: 'Read 12 pages' }).waitFor();
-    await page.getByRole('button', { name: 'Archive', exact: true }).click();
-    await page.getByRole('button', { name: 'Archive target', exact: true }).click();
+    await page.getByRole('button', { name: 'Delete target Read 12 pages', exact: true }).click();
+    await page.getByRole('button', { name: 'Delete target', exact: true }).click();
     await page.getByText('No active targets.').waitFor();
     await page.getByRole('tab', { name: 'Weekly routine' }).click();
     await page.getByRole('button', { name: 'Monday–Friday', exact: true }).click();
@@ -100,6 +107,6 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'));
     assert.equal(await page.getByRole('alert').count(), 0);
     assert.deepEqual(errors, []);
-    console.log('PASS (mock backend): task add/edit/complete/filter/delete; date history; target edit/archive; overnight routine edit; all views fit mobile; missing migration error and retry; no browser exceptions.');
+    console.log('PASS (mock backend): task add/edit/complete/filter/delete; date history; target edit/delete; overnight routine edit; all views fit mobile; missing migration error and retry; no browser exceptions.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

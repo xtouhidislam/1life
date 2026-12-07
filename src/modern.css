@@ -1121,8 +1121,6 @@
 :root .target-card h3 { font-size: 14px; font-weight: 700; color: var(--ink); }
 :root .target-card p { font-size: 11px; color: var(--muted); }
 :root .target-actions { border-top-color: var(--line); }
-:root .archive-button { color: var(--muted); }
-
 :root .routine-switch {
   background: var(--surface-soft);
   border-radius: 999px;

@@ -22,7 +22,7 @@ try {
     grant usage on schema public, auth to authenticated, anon;
     grant execute on function auth.uid() to authenticated, anon;
     insert into auth.users values ('${a}'),('${b}');`);
-  for (const file of ['202610310001_foundation.sql', '202610310002_tasks.sql']) await db.exec(readFileSync(`supabase/migrations/${file}`, 'utf8'));
+  for (const file of ['202610310001_foundation.sql', '202610310002_tasks.sql', '202612080011_task_template_delete.sql']) await db.exec(readFileSync(`supabase/migrations/${file}`, 'utf8'));
   const login = async id => db.exec(`reset role; set role authenticated; select set_config('request.jwt.claim.sub','${id}',false)`);
   const count = async (table, where = '') => Number((await db.query(`select count(*) as n from public.${table} ${where}`)).rows[0].n);
   await login(a);
@@ -43,6 +43,14 @@ try {
   await db.exec(`update public.task_templates set archived_from='${today}'::date+1 where id='${target}'; select public.prepare_task_day();`);
   assert.equal(await count('task_items', `where template_id='${target}'`), 4, 'Archive must preserve history');
   await assert.rejects(() => db.exec(`delete from public.task_templates where id='${target}'`), /permission denied/);
+  const deletable = (await db.query(`insert into public.task_templates(title,start_date) values ('Delete target test','${today}'::date - 1) returning id`)).rows[0].id;
+  await db.exec(`insert into public.task_items(template_id,task_date,title,completed_at)
+    values ('${deletable}','${today}'::date - 1,'Preserved completed history',now()),
+           ('${deletable}','${today}','Preserved pending history',null);
+    select public.delete_task_template('${deletable}');`);
+  assert.equal(await count('task_templates', `where id='${deletable}'`), 0, 'Delete removes the recurring target');
+  assert.equal(await count('task_items', "where title in ('Preserved completed history','Preserved pending history') and template_id is null"), 2, 'Delete keeps daily records as standalone tasks');
+  assert.equal(await count('task_items', "where title='Preserved completed history' and completed_at is not null"), 1, 'Delete preserves completion state');
   await assert.rejects(() => db.exec(`insert into public.task_items (user_id,task_date,title) values ('${b}','${today}','Forbidden')`), /row-level security/);
   await assert.rejects(() => db.exec(`insert into public.task_items (task_date,title,completed_at) values ('${today}'::date+1,'Future',now())`), /check constraint/);
   await db.exec(`insert into public.task_items (task_date,title) values ('${today}','Manual task')`);
@@ -52,6 +60,7 @@ try {
   assert.equal(await count('task_items', "where title='Edited task'"), 0);
   await login(b);
   for (const table of ['task_items','task_templates','schedule_blocks']) assert.equal(await count(table), 0, 'B must not read A records');
+  await assert.rejects(() => db.exec(`select public.delete_task_template('${target}')`), /Target not found/);
   const changed = await db.query(`update public.task_items set title='Hacked' where user_id='${a}' returning id`);
   assert.equal(changed.rows.length, 0);
   const removed = await db.query(`delete from public.task_items where user_id='${a}' returning id`);
@@ -64,5 +73,6 @@ try {
   await db.exec("reset role; set role anon; select set_config('request.jwt.claim.sub','',false)");
   await assert.rejects(() => db.exec('select * from public.task_items'), /permission denied/);
   await assert.rejects(() => db.exec('select public.prepare_task_day()'), /permission denied/);
-  console.log('PASS: Dhaka midnight, year rollover, overnight time/overlap; SQL migrations; idempotent defaults; backfill; history preservation; archive; task CRUD; future completion constraint; cross-owner isolation; anonymous denial.');
+  await assert.rejects(() => db.exec(`select public.delete_task_template('${target}')`), /permission denied/);
+  console.log('PASS: Dhaka midnight, year rollover, overnight time/overlap; SQL migrations; idempotent defaults; backfill; history preservation; target deletion; task CRUD; future completion constraint; cross-owner isolation; anonymous denial.');
 } finally { await db.close(); }

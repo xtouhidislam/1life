@@ -310,6 +310,10 @@
   gap: 5px;
 }
 
+.target-delete-button {
+  color: var(--coral-text);
+}
+
 .personal-task-fieldset {
   min-width: 0;
   border: 0;

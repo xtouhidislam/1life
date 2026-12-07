@@ -107,3 +107,7 @@ For production, confirm the Vercel project has `VITE_SUPABASE_URL` and `VITE_SUP
 After migrations 001–009 are installed, run the complete `supabase/migrations/202612080010_personal_tasks.sql` file once in a new SQL Editor query. It creates private task categories and subtasks, adds Pomodoro/stopwatch and task links to focus records, and installs the task focus-statistics function. Do not rerun it after success.
 
 Refresh the app and open **Task manager → My tasks** to create categories and subtasks. In **Focus**, choose a category or subtask from the focus-label control before starting, or link a manual focus record when adding it. Completed Pomodoros and saved stopwatch sessions are counted by the linked category/subtask; historical records remain unlinked and are treated as manual.
+
+## 16. Delete repeating targets
+
+After migrations 001–010 are installed, run `supabase/migrations/202612080011_task_template_delete.sql` once in a new SQL Editor query. This enables the **Delete** action for repeating targets. It removes the recurring target while preserving its existing daily records as standalone tasks.
