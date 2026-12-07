@@ -95,3 +95,9 @@ Run `supabase/migrations/202610310007_knowledge.sql` once in a new SQL Editor qu
 ## 13. Online collection for 180 days
 
 Run `supabase/migrations/202610310008_online_knowledge.sql` once in a new SQL Editor query, after migration seven. Refresh **Knowledge**, choose **Load 180-day collection**, set your start date, and click **Load collection**. It adds 180 Hadiths, 180 Ayahs, and 180 Duas/adhkar to your account, with one of each per day. Source links and attribution are included. Hadith and Dua text is Arabic; Ayahs also have Pickthall's English translation. See `docs/ONLINE_KNOWLEDGE_SOURCES.md` for provenance and validation. Do not rerun earlier migrations.
+
+## 14. Journal cloud sync
+
+Run the complete `supabase/migrations/202612050009_journal.sql` file once in Supabase **SQL Editor → New query**. This creates the private journal folders and notes tables with per-user row-level security. Do not rerun it after success.
+
+For production, confirm the Vercel project has `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` set for the deployed environment, then redeploy. On the device that has local journal data, sign in to the same account and open Journal after the migration is applied. The app imports that device's local folders and notes into the signed-in account once; it keeps the local copy as a backup. The Journal should then show **Synced to cloud**. Sign in with the same account on another device to access the synced notes.
