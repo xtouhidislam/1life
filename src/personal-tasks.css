@@ -1,0 +1,410 @@
+.personal-tasks {
+  display: grid;
+  gap: 16px;
+}
+
+.personal-tasks-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 4px;
+}
+
+.personal-tasks-header .eyebrow {
+  font-size: 8px;
+}
+
+.personal-tasks-header h2 {
+  margin: 8px 0 5px;
+  color: var(--ink);
+  font-size: 19px;
+  letter-spacing: -.5px;
+}
+
+.personal-tasks-header p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.personal-task-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.personal-task-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.personal-task-periods button {
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.personal-task-periods button[aria-pressed="true"] {
+  background: var(--card-bg, var(--canvas));
+  color: var(--ink);
+  box-shadow: 0 1px 4px #17202c14;
+}
+
+.personal-task-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.personal-task-totals strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.personal-task-list {
+  display: grid;
+  gap: 11px;
+}
+
+.personal-task-hint {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.personal-task-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--task-color, var(--line));
+  border-radius: 9px;
+  background: var(--card-bg, var(--canvas));
+  transition: opacity .15s, border-color .15s;
+}
+
+.personal-task-card.is-dragging,
+.personal-subtask-row.is-dragging {
+  opacity: .48;
+}
+
+.personal-task-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px 11px 8px;
+}
+
+.personal-task-drag-handle {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 26px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.personal-task-drag-handle:active {
+  cursor: grabbing;
+}
+
+.personal-task-drag-handle:hover {
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+}
+
+.personal-task-collapse {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 25px;
+  flex: 0 0 auto;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.personal-task-collapse:hover {
+  background: var(--surface-soft);
+}
+
+.personal-task-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--task-color) 14%, transparent);
+  color: var(--task-color);
+}
+
+.personal-task-title {
+  min-width: 0;
+  flex: 1;
+}
+
+.personal-task-title h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.personal-task-title > span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.personal-task-card.is-complete .personal-task-title h3 {
+  color: var(--mint-text);
+}
+
+.personal-task-focus-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+}
+
+.personal-task-focus-stat strong {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.personal-task-focus-stat small {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.personal-task-actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.personal-task-actions .icon-button {
+  width: 27px;
+  height: 27px;
+}
+
+.personal-subtask-list {
+  padding: 0 12px 10px 49px;
+}
+
+.personal-subtask-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.personal-subtask-check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+}
+
+.personal-subtask-check[aria-pressed="true"] {
+  border-color: var(--mint);
+  background: var(--mint);
+}
+
+.personal-subtask-title {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+.personal-subtask-row.is-complete .personal-subtask-title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.personal-subtask-focus {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.personal-add-subtask,
+.personal-task-add-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.personal-add-subtask {
+  padding: 9px 0 2px 27px;
+}
+
+.personal-add-subtask:hover,
+.personal-task-add-more:hover {
+  color: var(--ink);
+}
+
+.personal-task-add-more {
+  justify-content: center;
+  min-height: 42px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+}
+
+.personal-task-empty {
+  border: 1px dashed var(--line-strong);
+  border-radius: 9px;
+}
+
+.personal-task-empty .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.personal-task-fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.personal-task-fieldset > label {
+  display: block;
+  margin-bottom: 18px;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.personal-task-fieldset > label input,
+.personal-task-fieldset > label select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 10px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.personal-task-color-picker {
+  display: flex;
+  gap: 9px;
+  border: 0;
+  padding: 0;
+  margin: 0 0 17px;
+}
+
+.personal-task-color-picker legend {
+  margin-bottom: 10px;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.personal-task-color-picker label {
+  margin: 0;
+}
+
+.personal-task-color-picker input {
+  appearance: none;
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 3px solid var(--canvas);
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.personal-task-color-picker input:checked {
+  outline: 1px solid var(--swatch);
+  outline-offset: 1px;
+}
+
+.personal-tasks button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+@media (max-width: 700px) {
+  .personal-tasks-header {
+    align-items: flex-start;
+  }
+
+  .personal-task-stats {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .personal-task-focus-stat {
+    display: none;
+  }
+
+  .personal-task-card-header {
+    gap: 7px;
+    padding-right: 6px;
+  }
+
+  .personal-task-drag-handle {
+    width: 15px;
+  }
+
+  .personal-task-actions .icon-button {
+    width: 25px;
+    height: 27px;
+  }
+
+  .personal-subtask-list {
+    padding-left: 36px;
+    padding-right: 8px;
+  }
+
+  .personal-subtask-focus {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .personal-tasks-header {
+    flex-direction: column;
+  }
+}

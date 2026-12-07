@@ -61,6 +61,8 @@ Expected: `ayah`, `dua`, and `hadith`, each with 180 items, first_day 1, last_da
 
 After applying migration 009, open Journal on the device that has local notes while signed in to the account that owns them. The app imports those local notes into Supabase once; after it shows **Synced to cloud**, the same account can access them on other devices.
 
+To enable custom task categories and linked focus statistics, apply the complete `supabase/migrations/202612080010_personal_tasks.sql` migration once after 009. Then refresh the deployed app and use **Task manager → My tasks**.
+
 ## 5. Verify the production app
 
 Use the actual Vercel URL, not localhost, for these checks:

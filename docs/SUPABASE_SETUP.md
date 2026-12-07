@@ -101,3 +101,9 @@ Run `supabase/migrations/202610310008_online_knowledge.sql` once in a new SQL Ed
 Run the complete `supabase/migrations/202612050009_journal.sql` file once in Supabase **SQL Editor → New query**. This creates the private journal folders and notes tables with per-user row-level security. Do not rerun it after success.
 
 For production, confirm the Vercel project has `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` set for the deployed environment, then redeploy. On the device that has local journal data, sign in to the same account and open Journal after the migration is applied. The app imports that device's local folders and notes into the signed-in account once; it keeps the local copy as a backup. The Journal should then show **Synced to cloud**. Sign in with the same account on another device to access the synced notes.
+
+## 15. Personal task categories and focus tracking
+
+After migrations 001–009 are installed, run the complete `supabase/migrations/202612080010_personal_tasks.sql` file once in a new SQL Editor query. It creates private task categories and subtasks, adds Pomodoro/stopwatch and task links to focus records, and installs the task focus-statistics function. Do not rerun it after success.
+
+Refresh the app and open **Task manager → My tasks** to create categories and subtasks. In **Focus**, choose a category or subtask from the focus-label control before starting, or link a manual focus record when adding it. Completed Pomodoros and saved stopwatch sessions are counted by the linked category/subtask; historical records remain unlinked and are treated as manual.
