@@ -113,17 +113,17 @@ export function BrandLogo({ height = 34, className = '' }: { height?: number; cl
       {/* Rounded "1" */}
       <path
         d="M95 25 C102 25 107 22 110 18 L119 18 C123 18 126 21 126 25 L126 78 C126 81 123 84 119 84 L112 84 C109 84 106 81 106 78 L106 37 C103 38 99 38 95 37 C91 36 90 33 91 29 C92 26 93 25 95 25 Z"
-        fill="#0D0A24"
+        fill="var(--brand-wordmark, #0D0A24)"
       />
 
       {/* Rounded "L" */}
       <path
         d="M140 18 L149 18 C153 18 156 21 156 25 L156 68 L178 68 C182 68 185 71 185 75 L185 78 C185 81 182 84 178 84 L141 84 C137 84 134 81 134 77 L134 25 C134 21 137 18 140 18 Z"
-        fill="#0D0A24"
+        fill="var(--brand-wordmark, #0D0A24)"
       />
 
       {/* Rounded "i" stem */}
-      <rect x="195" y="34" width="18" height="50" rx="6" fill="#0D0A24" />
+      <rect x="195" y="34" width="18" height="50" rx="6" fill="var(--brand-wordmark, #0D0A24)" />
 
       {/* Twin purple sprout leaves replacing dot of "i" */}
       <path
@@ -138,7 +138,7 @@ export function BrandLogo({ height = 34, className = '' }: { height?: number; cl
       {/* Rounded "f" */}
       <path
         d="M242 15 C246 15 249 18 249 22 C249 26 246 29 242 29 C239 29 238 30 238 34 L238 36 L244 36 C248 36 250 38 250 42 C250 45 248 48 244 48 L238 48 L238 78 C238 81 235 84 231 84 L227 84 C223 84 220 81 220 78 L220 34 C220 22 228 15 242 15 Z"
-        fill="#0D0A24"
+        fill="var(--brand-wordmark, #0D0A24)"
       />
 
       {/* Rounded "e" */}
@@ -146,7 +146,7 @@ export function BrandLogo({ height = 34, className = '' }: { height?: number; cl
         fillRule="evenodd"
         clipRule="evenodd"
         d="M276 34 C293 34 303 44 303 58 C303 62 300 65 296 65 L267 65 C269 70 274 72 280 72 C285 72 289 70 293 69 C297 68 301 70 301 74 C301 78 298 81 294 82 C289 84 284 85 278 85 C259 85 249 74 249 59 C249 44 260 34 276 34 Z M267 54 L286 54 C285 48 282 45 277 45 C271 45 268 48 267 54 Z"
-        fill="#0D0A24"
+        fill="var(--brand-wordmark, #0D0A24)"
       />
     </svg>
   );
