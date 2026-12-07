@@ -895,6 +895,9 @@
   .notes-list-pane {
     border-right: 0;
   }
+  .notes-folder-toggle {
+    display: none !important;
+  }
   .notes-folder-actions {
     display: flex;
   }
