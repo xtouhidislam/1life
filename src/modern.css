@@ -1641,7 +1641,7 @@
   font-size: 12px;
   font-weight: 600;
 }
-:root .task-dialog :is(input, select, textarea) {
+:root .task-dialog :is(input:not([type="radio"]), select, textarea) {
   background: var(--surface-soft);
   border: 1px solid var(--line-strong);
   border-radius: 12px;

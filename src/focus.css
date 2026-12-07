@@ -417,6 +417,36 @@
   overflow-wrap: anywhere;
 }
 
+.focus-linked-task {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.focus-record-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.focus-task-color {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
 .focus-empty {
   padding: 28px 12px;
 }
@@ -437,6 +467,9 @@
   gap: 6px;
 }
 .focus-task-picks button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 11px;
   padding: 6px 12px;
 }

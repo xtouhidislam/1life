@@ -37,8 +37,10 @@ type TimerPhase = 'idle' | 'running' | 'paused';
 type PersonalFocusTask = {
   id: string;
   title: string;
+  color: string;
   subtasks: { id: string; title: string }[];
 };
+type TodayTask = { title: string; color: string };
 type SavedTimer = {
   mode: FocusMode;
   phase: TimerPhase;
@@ -208,10 +210,17 @@ function PersonalTaskPicker({
   disabled: boolean;
   unavailableReason: string;
 }) {
+  const [selectedValue, setSelectedValue] = useState(selected);
+  const selectedTask = tasks.find(task =>
+    selectedValue === `task:${task.id}`
+    || (selectedValue.startsWith('subtask:') && task.subtasks.some(subtask => selectedValue === `subtask:${subtask.id}`)),
+  );
+  useEffect(() => setSelectedValue(selected), [selected]);
+
   return (
     <label>
       Personal task (optional)
-      <select name="personal_target" defaultValue={selected} disabled={disabled || Boolean(unavailableReason)}>
+      <select name="personal_target" value={selectedValue} onChange={event => setSelectedValue(event.currentTarget.value)} disabled={disabled || Boolean(unavailableReason)}>
         <option value="">No linked task</option>
         {tasks.map(task => (
           <optgroup key={task.id} label={task.title}>
@@ -222,6 +231,12 @@ function PersonalTaskPicker({
           </optgroup>
         ))}
       </select>
+      {selectedTask && (
+        <span className="focus-linked-task">
+          <span className="focus-task-color" style={{ backgroundColor: selectedTask.color }} aria-hidden="true"/>
+          {selectedTask.title}
+        </span>
+      )}
       {unavailableReason && <small className="field-hint">{unavailableReason}</small>}
     </label>
   );
@@ -236,7 +251,7 @@ export function Focus({ userId }: { userId: string }) {
   const [today, setToday] = useState(() => dhakaDate());
 
   const [entries, setEntries] = useState<FocusEntry[]>([]);
-  const [todayTasks, setTodayTasks] = useState<string[]>([]);
+  const [todayTasks, setTodayTasks] = useState<TodayTask[]>([]);
   const [personalTasks, setPersonalTasks] = useState<PersonalFocusTask[]>([]);
   const [personalTaskError, setPersonalTaskError] = useState('');
   const [personalTaskMigrationMissing, setPersonalTaskMigrationMissing] = useState(false);
@@ -301,7 +316,7 @@ export function Focus({ userId }: { userId: string }) {
           .limit(500),
         supabase
           .from('task_items')
-          .select('title')
+          .select('title, color')
           .eq('user_id', userId)
           .eq('task_date', today)
           .is('completed_at', null)
@@ -333,7 +348,12 @@ export function Focus({ userId }: { userId: string }) {
       if (seq !== loadSeq.current) return;
       setEntries((focusData ?? []) as FocusEntry[]);
       if (!taskRes.error && Array.isArray(taskRes.data)) {
-        setTodayTasks(Array.from(new Set(taskRes.data.map(r => String((r as { title: string }).title)).filter(Boolean))));
+        const tasksByTitle = new Map<string, TodayTask>();
+        for (const row of taskRes.data) {
+          const title = String(row.title);
+          if (title && !tasksByTitle.has(title)) tasksByTitle.set(title, { title, color: row.color });
+        }
+        setTodayTasks(Array.from(tasksByTitle.values()));
       }
     } catch (e) {
       if (seq === loadSeq.current) setError(errorMessage(e));
@@ -353,7 +373,7 @@ export function Focus({ userId }: { userId: string }) {
     }
     try {
       const [taskRes, subtaskRes] = await Promise.all([
-        supabase.from('personal_tasks').select('id, title').eq('user_id', userId).order('position').order('created_at'),
+        supabase.from('personal_tasks').select('id, title, color').eq('user_id', userId).order('position').order('created_at'),
         supabase.from('personal_subtasks').select('id, task_id, title').eq('user_id', userId).order('position').order('created_at'),
       ]);
       if (taskRes.error) throw taskRes.error;
@@ -368,6 +388,7 @@ export function Focus({ userId }: { userId: string }) {
       setPersonalTasks((taskRes.data ?? []).map(task => ({
         id: task.id,
         title: task.title,
+        color: task.color,
         subtasks: subtasks.get(task.id) ?? [],
       })));
       setPersonalTaskError('');
@@ -648,6 +669,10 @@ export function Focus({ userId }: { userId: string }) {
     }
     return Array.from(map.entries());
   }, [entries]);
+  const personalTasksById = useMemo(
+    () => new Map(personalTasks.map(task => [task.id, task] as const)),
+    [personalTasks],
+  );
 
   const radius = 120;
   const circumference = 2 * Math.PI * radius;
@@ -868,44 +893,53 @@ export function Focus({ userId }: { userId: string }) {
                   <div className="focus-day-group" key={date}>
                     <h3>{groupDateLabel(date, today)}</h3>
                     <div className="focus-day-list">
-                      {dayEntries.map(entry => (
-                        <article className="focus-record-item" key={entry.id}>
-                          <div className="focus-timeline-rail" aria-hidden="true">
-                            <span className="focus-timeline-badge">
-                              <Timer size={13}/>
-                            </span>
-                            <span className="focus-timeline-line"/>
-                            <span className="focus-timeline-dot"/>
-                          </div>
-                          <div className="focus-record-body">
-                            <div className="focus-record-meta">
-                              <span>{formatTimeRange(entry)}</span>
-                              <div className="focus-record-right">
-                                <strong>{formatShortDuration(entry.minutes)}</strong>
-                                <button
-                                  type="button"
-                                  className="icon-button focus-row-action"
-                                  aria-label={`Edit ${entry.title}`}
-                                  disabled={saving}
-                                  onClick={() => { setFormError(''); setEditor({ mode: 'manual', entry }); }}
-                                >
-                                  <Pencil size={13}/>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="icon-button focus-row-action"
-                                  aria-label={`Delete ${entry.title}`}
-                                  disabled={saving}
-                                  onClick={() => { setFormError(''); setDeleting(entry); }}
-                                >
-                                  <Trash2 size={13}/>
-                                </button>
-                              </div>
+                      {dayEntries.map(entry => {
+                        const linkedTask = personalTasksById.get(entry.personal_task_id ?? '');
+                        return (
+                          <article className="focus-record-item" key={entry.id}>
+                            <div className="focus-timeline-rail" aria-hidden="true">
+                              <span className="focus-timeline-badge">
+                                <Timer size={13}/>
+                              </span>
+                              <span className="focus-timeline-line"/>
+                              <span className="focus-timeline-dot"/>
                             </div>
-                            <p className="focus-record-title">{entry.title}</p>
-                          </div>
-                        </article>
-                      ))}
+                            <div className="focus-record-body">
+                              <div className="focus-record-meta">
+                                <span>{formatTimeRange(entry)}</span>
+                                <div className="focus-record-right">
+                                  <strong>{formatShortDuration(entry.minutes)}</strong>
+                                  <button
+                                    type="button"
+                                    className="icon-button focus-row-action"
+                                    aria-label={`Edit ${entry.title}`}
+                                    disabled={saving}
+                                    onClick={() => { setFormError(''); setEditor({ mode: 'manual', entry }); }}
+                                  >
+                                    <Pencil size={13}/>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="icon-button focus-row-action"
+                                    aria-label={`Delete ${entry.title}`}
+                                    disabled={saving}
+                                    onClick={() => { setFormError(''); setDeleting(entry); }}
+                                  >
+                                    <Trash2 size={13}/>
+                                  </button>
+                                </div>
+                              </div>
+                              <p className="focus-record-title">{entry.title}</p>
+                              {linkedTask && (
+                                <span className="focus-record-category">
+                                  <span className="focus-task-color" style={{ backgroundColor: linkedTask.color }} aria-hidden="true"/>
+                                  {linkedTask.title}
+                                </span>
+                              )}
+                            </div>
+                          </article>
+                        );
+                      })}
                     </div>
                   </div>
                 ))}
@@ -1025,17 +1059,18 @@ export function Focus({ userId }: { userId: string }) {
                 <div className="focus-task-picks">
                   <span>Or pick from today&apos;s tasks</span>
                   <div>
-                    {todayTasks.map(taskTitle => (
+                    {todayTasks.map(task => (
                       <button
-                        key={taskTitle}
+                        key={task.title}
                         type="button"
                         className="quiet-button"
                         onClick={() => {
-                          setTimer(prev => ({ ...prev, label: taskTitle, personalTaskId: null, personalSubtaskId: null }));
+                          setTimer(prev => ({ ...prev, label: task.title, personalTaskId: null, personalSubtaskId: null }));
                           setEditor(null);
                         }}
                       >
-                        {taskTitle}
+                        <span className="focus-task-color" style={{ backgroundColor: task.color }} aria-hidden="true"/>
+                        {task.title}
                       </button>
                     ))}
                   </div>
