@@ -47,7 +47,7 @@ Do not paste the Vercel URL into the frontend Supabase URL variable: that variab
 
 ## 4. Confirm database setup
 
-If migrations 001–008 have already succeeded in the same Supabase project, do not run them again; run `supabase/migrations/202612050009_journal.sql` once to enable cloud-synced Journal notes. If starting with a fresh project, run each complete migration once in filename order in SQL Editor, through its `commit;`. In particular, migration 008 has a large single JSON payload: selecting only the visible beginning will not install the complete collection.
+If migrations 001–008 have already succeeded in the same Supabase project, do not run them again. If starting with a fresh project, run each complete migration once in filename order in SQL Editor, through its `commit;`. In particular, migration 008 has a large single JSON payload: selecting only the visible beginning will not install the complete collection.
 
 After migration 008, run this read-only check in SQL Editor:
 
@@ -58,8 +58,6 @@ group by kind order by kind;
 ```
 
 Expected: `ayah`, `dua`, and `hadith`, each with 180 items, first_day 1, last_day 180. This checks the shared catalog. Each account must still use **Knowledge → Load 180-day collection** and select its start date to install its personal copies.
-
-After applying migration 009, open Journal on the device that has local notes while signed in to the account that owns them. The app imports those local notes into Supabase once; after it shows **Synced to cloud**, the same account can access them on other devices.
 
 ## 5. Verify the production app
 

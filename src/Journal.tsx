@@ -109,69 +109,6 @@ function writeLocalJournal(userId: string, payload: LocalPayload) {
   }
 }
 
-async function importedRecordId(userId: string, kind: 'folder' | 'note', localId: string) {
-  const hash = (await sha256Hex(`${userId}:journal:${kind}:${localId}`)).padEnd(32, '0').slice(0, 32);
-  const variant = ((parseInt(hash[16], 16) & 3) | 8).toString(16);
-  return `${hash.slice(0, 8)}-${hash.slice(8, 12)}-5${hash.slice(13, 16)}-${variant}${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
-}
-
-async function importLocalJournal(userId: string, local: LocalPayload, initialFolders: JournalFolder[]) {
-  if (!supabase) throw new Error('Supabase is not configured.');
-
-  const folders = [...initialFolders];
-  const folderIds = new Map<string, string>();
-  const defaultFolder = folders.find(folder => folder.is_default) ?? folders[0];
-
-  for (const folder of local.folders) {
-    const existing = folders.find(candidate =>
-      candidate.id === folder.id ||
-      (candidate.name.trim().toLowerCase() === folder.name.trim().toLowerCase() && candidate.is_default === folder.is_default)
-    );
-    if (existing) {
-      folderIds.set(folder.id, existing.id);
-      continue;
-    }
-
-    const id = await importedRecordId(userId, 'folder', folder.id);
-    const { error } = await supabase.from('journal_folders').upsert(
-      { id, user_id: userId, name: folder.name, is_default: folder.is_default, created_at: folder.created_at },
-      { onConflict: 'id' }
-    );
-    if (error) throw error;
-    folderIds.set(folder.id, id);
-    folders.push({ ...folder, id });
-  }
-
-  const fallbackFolderId = defaultFolder?.id ?? folders[0]?.id ?? null;
-  for (let start = 0; start < local.notes.length; start += 20) {
-    const batch = await Promise.all(local.notes.slice(start, start + 20).map(async note => ({
-      ...note,
-      id: await importedRecordId(userId, 'note', note.id),
-      user_id: userId,
-      folder_id: note.folder_id ? folderIds.get(note.folder_id) ?? fallbackFolderId : fallbackFolderId,
-      body_html: sanitizeNoteHtml(note.body_html),
-      tags: Array.isArray(note.tags) ? note.tags : [],
-    })));
-    const { error } = await supabase.from('journal_notes').upsert(batch, { onConflict: 'id' });
-    if (error) throw error;
-  }
-
-  const [foldersRes, notesRes] = await Promise.all([
-    supabase.from('journal_folders').select('*').eq('user_id', userId).order('is_default', { ascending: false }).order('created_at'),
-    supabase.from('journal_notes').select('*').eq('user_id', userId).order('updated_at', { ascending: false }),
-  ]);
-  if (foldersRes.error) throw foldersRes.error;
-  if (notesRes.error) throw notesRes.error;
-
-  return {
-    folders: (foldersRes.data ?? []) as JournalFolder[],
-    notes: ((notesRes.data ?? []) as JournalNote[]).map(note => ({
-      ...note,
-      tags: Array.isArray(note.tags) ? note.tags : [],
-    })),
-  };
-}
-
 export function Journal({ userId }: { userId: string }) {
   const [folders, setFolders] = useState<JournalFolder[]>([]);
   const [notes, setNotes] = useState<JournalNote[]>([]);
@@ -265,41 +202,10 @@ export function Journal({ userId }: { userId: string }) {
         }
       }
 
-      let loadedNotes = ((notesRes.data ?? []) as JournalNote[]).map(n => ({
+      const loadedNotes = ((notesRes.data ?? []) as JournalNote[]).map(n => ({
         ...n,
         tags: Array.isArray(n.tags) ? n.tags : [],
       }));
-
-      const localKey = `1life_journal_v1_${userId}`;
-      const migrationKey = `1life_journal_cloud_import_v1_${userId}`;
-      const localRaw = localStorage.getItem(localKey);
-      if (localRaw && localStorage.getItem(migrationKey) !== 'complete') {
-        const local = readLocalJournal(userId);
-        const hasLocalEntries = local.notes.length > 0 || local.folders.some(folder =>
-          !(folder.name === 'Notes' && folder.is_default) &&
-          !(folder.name === 'Daily Journal' && !folder.is_default)
-        );
-        if (hasLocalEntries) {
-          try {
-            const imported = await importLocalJournal(userId, local, loadedFolders);
-            if (seq !== loadSeqRef.current) return;
-            localStorage.setItem(migrationKey, 'complete');
-            loadedFolders = imported.folders;
-            loadedNotes = imported.notes;
-            setNotice(local.notes.length
-              ? `Synced ${local.notes.length} locally saved ${local.notes.length === 1 ? 'note' : 'notes'} to your account.`
-              : 'Synced your local journal folders to your account.');
-          } catch (importError) {
-            if (seq !== loadSeqRef.current) return;
-            setStorageMode('local');
-            setFolders(local.folders);
-            setNotes(local.notes);
-            setSelectedNoteId(prev => (prev && local.notes.some(note => note.id === prev) ? prev : local.notes.find(note => !note.deleted_at)?.id ?? null));
-            setError(`Could not sync your local notes to the cloud: ${errorMessage(importError)}`);
-            return;
-          }
-        }
-      }
 
       setStorageMode('cloud');
       setFolders(loadedFolders);
@@ -1130,11 +1036,7 @@ export function Journal({ userId }: { userId: string }) {
 
             <div className="notes-storage-badge">
               <span className={storageMode === 'cloud' ? 'sync-dot cloud' : 'sync-dot local'}/>
-              {storageMode === 'cloud'
-                ? 'Synced to cloud'
-                : !supabase
-                  ? 'Saved on this device · Configure Supabase to sync'
-                  : 'Saved on this device · Apply migration 202612050009_journal.sql'}
+              {storageMode === 'cloud' ? 'Synced to cloud' : 'Saved locally · Run migration 009 for cloud'}
             </div>
           </aside>
         )}
