@@ -516,14 +516,14 @@
   border-color: #ffdada;
 }
 
-:root input, :root select, :root textarea {
+:root input:not([type="radio"]), :root select, :root textarea {
   border-radius: 12px;
   border: 1px solid var(--line-strong);
   color: var(--ink);
   background: var(--surface-soft);
   font-size: 13px;
 }
-:root input:focus, :root select:focus, :root textarea:focus {
+:root input:not([type="radio"]):focus, :root select:focus, :root textarea:focus {
   background: #fff;
   border-color: var(--lavender-mid);
   outline: none;

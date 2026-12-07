@@ -265,7 +265,7 @@
   border-color: rgba(255, 107, 107, 0.32);
 }
 
-:root[data-theme="dark"] input,
+:root[data-theme="dark"] input:not([type="radio"]),
 :root[data-theme="dark"] select,
 :root[data-theme="dark"] textarea {
   background: var(--surface-soft);
@@ -278,7 +278,7 @@
   color: var(--muted);
 }
 
-:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] input:not([type="radio"]):focus,
 :root[data-theme="dark"] select:focus,
 :root[data-theme="dark"] textarea:focus {
   background: var(--card-bg);
