@@ -870,8 +870,8 @@
     grid-column: 1 / -1;
     border-right: 0;
     border-bottom: 1px solid #efeff5;
-    max-height: 220px;
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
   }
 }
 

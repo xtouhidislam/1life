@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   ListTodo,
   LogOut,
+  Menu,
   Moon,
   NotebookPen,
   Search,
@@ -21,6 +22,7 @@ import {
   Timer,
   Wallet,
   Workflow,
+  X,
 } from 'lucide-react';
 import { supabase } from './supabase';
 import './style.css';
@@ -111,6 +113,16 @@ function App() {
   const [dailyOpen, setDailyOpen] = useState(true);
   const [growthOpen, setGrowthOpen] = useState(true);
   const [jumpQuery, setJumpQuery] = useState('');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileNavOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [mobileNavOpen]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setToday(new Date()), 60000);
@@ -246,7 +258,7 @@ function App() {
         key={name}
         className={active ? 'nav-item active' : 'nav-item'}
         aria-current={active ? 'page' : undefined}
-        onClick={() => setSection(i)}
+        onClick={() => { setSection(i); setMobileNavOpen(false); }}
       >
         <span
           className="nav-icon-badge"
@@ -266,7 +278,7 @@ function App() {
   };
 
   return <div className="app-layout">
-    <aside className="sidebar">
+    <aside id="main-sidebar" className={mobileNavOpen ? 'sidebar mobile-nav-open' : 'sidebar'}>
       <a className="brand" href="/" aria-label="1Life"><BrandLogo height={38}/></a>
       <span className="workspace-label">YOUR PERSONAL SPACE</span>
       <nav aria-label="Main navigation">
@@ -295,8 +307,26 @@ function App() {
         </button>
       </div>
     </aside>
+    {mobileNavOpen && (
+      <button
+        type="button"
+        className="mobile-nav-backdrop"
+        aria-label="Close navigation"
+        onClick={() => setMobileNavOpen(false)}
+      />
+    )}
     <main className="workspace">
       <header className="top-bar">
+        <button
+          type="button"
+          className="mobile-nav-toggle"
+          aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
+          aria-controls="main-sidebar"
+          aria-expanded={mobileNavOpen}
+          onClick={() => setMobileNavOpen(v => !v)}
+        >
+          {mobileNavOpen ? <X size={20}/> : <Menu size={20}/>}
+        </button>
         <div className="top-search-wrap">
           <Search size={16} className="top-search-icon" aria-hidden="true"/>
           <input
@@ -309,13 +339,14 @@ function App() {
             onKeyDown={e => {
               if (e.key === 'Enter' && filteredJump.length) {
                 setSection(filteredJump[0].idx);
+                setMobileNavOpen(false);
                 setJumpQuery('');
               }
             }}
           />
           {filteredJump.length > 0 && <div className="top-search-results">
             {filteredJump.map(item => (
-              <button key={item.name} type="button" onClick={() => { setSection(item.idx); setJumpQuery(''); }}>
+              <button key={item.name} type="button" onClick={() => { setSection(item.idx); setMobileNavOpen(false); setJumpQuery(''); }}>
                 <strong>{item.name}</strong>
                 <span>{item.description}</span>
               </button>
