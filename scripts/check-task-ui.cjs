@@ -117,6 +117,21 @@ const assert = require('node:assert/strict');
       await page.getByRole('tab', { name, exact: true }).click();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} must fit mobile`);
     }
+    await page.getByRole('tab', { name: 'My tasks', exact: true }).click();
+    await page.waitForFunction(() => {
+      const tabs = document.querySelector('.task-manager .task-tabs');
+      const active = tabs?.querySelector('[aria-selected="true"]');
+      if (!tabs || !active) return false;
+      const tabsRect = tabs.getBoundingClientRect(), activeRect = active.getBoundingClientRect();
+      return tabs.scrollLeft > 0 && activeRect.left >= tabsRect.left - 1 && activeRect.right <= tabsRect.right + 1;
+    });
+    await page.getByRole('button', { name: 'Focus', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Add manual focus record', exact: true }).click();
+    await page.waitForFunction(() => {
+      const dialog = document.querySelector('.task-dialog'), date = dialog?.querySelector('input[type="date"]');
+      return dialog && date && date.getBoundingClientRect().right <= dialog.getBoundingClientRect().right - parseFloat(getComputedStyle(dialog).paddingRight) + 1;
+    });
+    await page.getByRole('button', { name: 'Close dialog' }).click();
     fail = true;
     await page.getByRole('button', { name: 'Previous day' }).click();
     await page.getByRole('alert').filter({ hasText: 'Task tables are not set up yet' }).waitFor();
