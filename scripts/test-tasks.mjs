@@ -4,9 +4,10 @@ import ts from 'typescript';
 import { PGlite } from '@electric-sql/pglite';
 
 const source = ts.transpile(readFileSync('src/task-utils.ts', 'utf8'), { module: ts.ModuleKind.ESNext });
-const { dhakaDate, shiftDate, duration, overlaps } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const { dateLabel, dhakaDate, shiftDate, duration, overlaps } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 assert.equal(dhakaDate(new Date('2026-10-31T17:59:59Z')), '2026-10-31');
 assert.equal(dhakaDate(new Date('2026-10-31T18:00:00Z')), '2026-11-01');
+assert.equal(dateLabel('2026-12-20'), '20 Dec 2026');
 assert.equal(shiftDate('2027-01-01', -1), '2026-12-31');
 assert.equal(duration('23:30', '00:00'), 30);
 assert.equal(duration('00:00', '05:30'), 330);
@@ -22,7 +23,7 @@ try {
     grant usage on schema public, auth to authenticated, anon;
     grant execute on function auth.uid() to authenticated, anon;
     insert into auth.users values ('${a}'),('${b}');`);
-  for (const file of ['202610310001_foundation.sql', '202610310002_tasks.sql', '202612080011_task_template_delete.sql']) await db.exec(readFileSync(`supabase/migrations/${file}`, 'utf8'));
+  for (const file of ['202610310001_foundation.sql', '202610310002_tasks.sql', '202612080011_task_template_delete.sql', '202612080012_task_item_deadlines.sql']) await db.exec(readFileSync(`supabase/migrations/${file}`, 'utf8'));
   const login = async id => db.exec(`reset role; set role authenticated; select set_config('request.jwt.claim.sub','${id}',false)`);
   const count = async (table, where = '') => Number((await db.query(`select count(*) as n from public.${table} ${where}`)).rows[0].n);
   await login(a);
@@ -53,7 +54,13 @@ try {
   assert.equal(await count('task_items', "where title='Preserved completed history' and completed_at is not null"), 1, 'Delete preserves completion state');
   await assert.rejects(() => db.exec(`insert into public.task_items (user_id,task_date,title) values ('${b}','${today}','Forbidden')`), /row-level security/);
   await assert.rejects(() => db.exec(`insert into public.task_items (task_date,title,completed_at) values ('${today}'::date+1,'Future',now())`), /check constraint/);
-  await db.exec(`insert into public.task_items (task_date,title) values ('${today}','Manual task')`);
+  const scheduledDate = `${today.slice(0, 8)}16`;
+  const deadlineDate = `${today.slice(0, 8)}20`;
+  const outsideDate = `${today.slice(0, 8)}17`;
+  await db.exec(`insert into public.task_items (task_date,deadline,title) values ('${scheduledDate}','${deadlineDate}','Manual task')`);
+  assert.equal(await count('task_items', `where title='Manual task' and task_date='${scheduledDate}' and deadline='${deadlineDate}'`), 1, 'A scheduled task stores its separate deadline');
+  assert.equal(await count('task_items', `where title='Manual task' and task_date='${outsideDate}'`), 0, 'A scheduled task is absent from other To-Do dates');
+  await assert.rejects(() => db.exec(`insert into public.task_items (task_date,deadline,title) values ('${scheduledDate}','${scheduledDate}'::date - 1,'Invalid deadline')`), /check constraint/);
   await db.exec("update public.task_items set title='Edited task', priority='high', tag='Test' where title='Manual task'");
   assert.equal(await count('task_items', "where title='Edited task' and priority='high'"), 1);
   await db.exec("delete from public.task_items where title='Edited task'");

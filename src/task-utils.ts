@@ -8,6 +8,9 @@ export function shiftDate(date: string, days: number): string {
   value.setUTCDate(value.getUTCDate() + days);
   return value.toISOString().slice(0, 10);
 }
+export function dateLabel(date: string): string {
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
+}
 export function weekday(date: string): number { return new Date(`${date}T12:00:00Z`).getUTCDay(); }
 export function minutes(time: string): number { const [h, m] = time.split(':').map(Number); return h * 60 + m; }
 export function duration(start: string, end: string): number { return (minutes(end) - minutes(start) + 1440) % 1440; }
