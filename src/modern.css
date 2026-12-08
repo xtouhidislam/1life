@@ -1647,8 +1647,16 @@
   border-radius: 12px;
   color: var(--ink);
   font-size: 13px;
+  min-width: 0;
+  max-width: 100%;
 }
 :root .task-dialog .day-picker input { accent-color: var(--lavender-deep); }
+:root .task-manager .task-tabs {
+  padding-inline: 16px;
+  scroll-behavior: smooth;
+  scroll-padding-inline: 16px;
+}
+:root .task-manager .task-tabs > button { scroll-margin-inline: 16px; }
 :root .field-hint, :root .confirm-copy, :root .learning-form-hint, :root .knowledge-form-hint {
   color: var(--muted);
   font-size: 12px;

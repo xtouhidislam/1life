@@ -31,6 +31,7 @@ export function TaskManager({ userId }: { userId: string }) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [confirmation, setConfirmation] = useState<{ kind: 'task' | 'target' | 'block'; id: string; title: string } | null>(null);
   const request = useRef(0);
+  const tabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -42,6 +43,11 @@ export function TaskManager({ userId }: { userId: string }) {
     }, 15000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    tabsRef.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [tab]);
 
   async function load() {
     if (!supabase) return;
@@ -158,7 +164,7 @@ export function TaskManager({ userId }: { userId: string }) {
   const conflict = selectedBlocks.some((block, i) => selectedBlocks.slice(i + 1).some(other => overlaps(block, other)));
   const views = [['day', 'Daily tasks & history'], ['targets', 'Repeating targets'], ['routine', 'Weekly routine'], ['personal', 'My tasks']] as const;
   const renderTabs = () => (
-    <div className="task-tabs" role="tablist" aria-label="Task manager views">
+    <div className="task-tabs" ref={tabsRef} role="tablist" aria-label="Task manager views">
       {views.map(([value, label]) => (
         <button key={value} role="tab" aria-selected={tab === value} onClick={() => { setTab(value); setNotice(''); }}>
           {label}
