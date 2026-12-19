@@ -154,16 +154,16 @@
 .focus-clock-input {
   appearance: textfield;
   -moz-appearance: textfield;
-  width: 86px;
+  width: 86px !important;
   height: 64px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   color: #1e2028;
   font-family: inherit;
-  font-size: 54px;
+  font-size: 54px !important;
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -171,6 +171,7 @@
   font-variant-numeric: tabular-nums;
   outline: none;
   transition: color 0.15s ease;
+  box-shadow: none !important;
 }
 
 .focus-clock-input:last-child {
@@ -190,6 +191,28 @@
 .focus-clock-input:focus {
   color: #4f7cf6;
   box-shadow: none;
+}
+
+:root input.focus-clock-input,
+:root input.focus-clock-input:hover,
+:root input.focus-clock-input:focus,
+:root input.focus-clock-input:focus-visible {
+  width: 86px;
+  height: 64px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  font-size: 54px;
+}
+
+:root input.focus-clock-input:hover,
+:root input.focus-clock-input:focus,
+:root input.focus-clock-input:focus-visible {
+  color: #4f7cf6;
 }
 
 .focus-clock-separator {
@@ -659,9 +682,9 @@
     font-size: 44px;
   }
   .focus-clock-input {
-    width: 74px;
+    width: 74px !important;
     height: 58px;
-    font-size: 44px;
+    font-size: 44px !important;
   }
   .focus-clock-input:last-child {
     width: 74px;
