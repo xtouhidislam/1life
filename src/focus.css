@@ -131,64 +131,63 @@
   gap: 6px;
 }
 
-.focus-adjust-btn {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #e2e5ef;
-  border-radius: 50%;
-  background: #ffffff;
-  color: #4f7cf6;
-  box-shadow: 0 6px 16px rgba(24, 28, 44, 0.08);
-  transform: translateY(-50%);
-}
-
-.focus-adjust-btn:hover:not(:disabled) {
-  border-color: #5584f7;
-  background: #ebf1ff;
-}
-
-.focus-adjust-btn:disabled {
-  color: #b2b7c5;
-  box-shadow: none;
-}
-
-.focus-adjust-minus {
-  left: -12px;
-  font-size: 26px;
+.focus-clock-editor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   line-height: 1;
 }
 
-.focus-adjust-plus {
-  right: -12px;
+.focus-clock-input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  width: 112px;
+  height: 70px;
+  margin: 0;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: #1e2028;
+  font-family: inherit;
+  font-size: 54px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.focus-clock-edit-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  padding: 10px 18px;
-  border-radius: 18px;
+.focus-clock-input:last-child {
+  width: 82px;
 }
-.focus-clock-edit-btn:hover {
-  background: #f7f8fa;
+
+.focus-clock-input::-webkit-inner-spin-button,
+.focus-clock-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
 }
-.focus-clock-edit-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #8b91a2;
+
+.focus-clock-input:hover {
+  border-color: #e5e8f0;
+  background: #f8f9fc;
 }
-.focus-clock-edit-btn:hover .focus-clock-edit-hint {
-  color: #4f7cf6;
+
+.focus-clock-input:focus {
+  border-color: #5584f7;
+  background: #f5f7ff;
+  box-shadow: 0 0 0 3px rgba(85, 132, 247, 0.12);
+}
+
+.focus-clock-separator {
+  color: #1e2028;
+  font-size: 54px;
+  font-weight: 500;
+  line-height: 1;
+  transform: translateY(-3px);
 }
 
 .focus-clock-digits {
@@ -646,6 +645,17 @@
     height: 224px;
   }
   .focus-clock-digits {
+    font-size: 44px;
+  }
+  .focus-clock-input {
+    width: 96px;
+    height: 60px;
+    font-size: 44px;
+  }
+  .focus-clock-input:last-child {
+    width: 70px;
+  }
+  .focus-clock-separator {
     font-size: 44px;
   }
   .focus-presets {

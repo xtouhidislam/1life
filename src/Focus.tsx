@@ -527,7 +527,7 @@ export function Focus({ userId }: { userId: string }) {
       phase: 'idle',
       accumulatedMs: 0,
       startedAt: null,
-      targetSeconds: pomoMinutes * 60,
+      targetSeconds: prev.targetSeconds,
     }));
   }
 
@@ -551,10 +551,21 @@ export function Focus({ userId }: { userId: string }) {
     }));
   }
 
-  function adjustPomoMinutes(delta: number) {
+  function setPomoDuration(minutes: number, seconds: number) {
     if (timer.phase !== 'idle' || timer.mode !== 'pomo') return;
-    const nextMinutes = Math.max(1, Math.min(1440, pomoMinutes + delta));
-    applyPresetMinutes(nextMinutes);
+    const safeMinutes = Math.max(0, Math.min(1440, Math.floor(minutes)));
+    const safeSeconds = Math.max(0, Math.min(59, Math.floor(seconds)));
+    const totalSeconds = Math.max(60, Math.min(1440 * 60, safeMinutes * 60 + safeSeconds));
+    const roundedMinutes = Math.max(1, Math.round(totalSeconds / 60));
+    setPomoMinutes(roundedMinutes);
+    setTimer(prev => ({
+      ...prev,
+      mode: 'pomo',
+      phase: 'idle',
+      targetSeconds: totalSeconds,
+      accumulatedMs: 0,
+      startedAt: null,
+    }));
   }
 
   async function saveModal(event: FormEvent<HTMLFormElement>) {
@@ -825,30 +836,42 @@ export function Focus({ userId }: { userId: string }) {
                   transform="rotate(-90 132 132)"
                 />
               </svg>
-              {timer.mode === 'pomo' && timer.phase === 'idle' && (
-                <button
-                  type="button"
-                  className="focus-adjust-btn focus-adjust-minus"
-                  aria-label="Decrease timer by 1 minute"
-                  onClick={() => adjustPomoMinutes(-1)}
-                  disabled={pomoMinutes <= 1}
-                >
-                  <span aria-hidden="true">−</span>
-                </button>
-              )}
-              {timer.mode === 'pomo' && timer.phase === 'idle' && (
-                <button
-                  type="button"
-                  className="focus-adjust-btn focus-adjust-plus"
-                  aria-label="Increase timer by 1 minute"
-                  onClick={() => adjustPomoMinutes(1)}
-                  disabled={pomoMinutes >= 1440}
-                >
-                  <Plus size={20} aria-hidden="true"/>
-                </button>
-              )}
               <div className="focus-clock-readout">
-                <span className="focus-clock-digits" aria-live="off">{formatClock(displayedSeconds)}</span>
+                {timer.mode === 'pomo' && timer.phase === 'idle' ? (
+                  <div className="focus-clock-editor" aria-label="Editable timer duration">
+                    <input
+                      className="focus-clock-input"
+                      aria-label="Timer minutes"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={1440}
+                      value={Math.floor(timer.targetSeconds / 60)}
+                      onChange={e => {
+                        if (e.currentTarget.value === '') return;
+                        setPomoDuration(Number(e.currentTarget.value), timer.targetSeconds % 60);
+                      }}
+                      onFocus={e => e.currentTarget.select()}
+                    />
+                    <span className="focus-clock-separator" aria-hidden="true">:</span>
+                    <input
+                      className="focus-clock-input"
+                      aria-label="Timer seconds"
+                      type="number"
+                      inputMode="numeric"
+                      min={0}
+                      max={59}
+                      value={String(timer.targetSeconds % 60).padStart(2, '0')}
+                      onChange={e => {
+                        if (e.currentTarget.value === '') return;
+                        setPomoDuration(Math.floor(timer.targetSeconds / 60), Number(e.currentTarget.value));
+                      }}
+                      onFocus={e => e.currentTarget.select()}
+                    />
+                  </div>
+                ) : (
+                  <span className="focus-clock-digits" aria-live="off">{formatClock(displayedSeconds)}</span>
+                )}
                 {timer.phase !== 'idle' && (
                   <small className="focus-clock-state">
                     {timer.phase === 'running'
