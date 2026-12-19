@@ -3,7 +3,6 @@ import type { FormEvent } from 'react';
 import {
   ChevronRight,
   Clock,
-  MoreHorizontal,
   Pause,
   Pencil,
   Play,
@@ -231,7 +230,7 @@ export function Focus({ userId }: { userId: string }) {
   const [notice, setNotice] = useState('');
   const [formError, setFormError] = useState('');
 
-  const [editor, setEditor] = useState<{ mode: 'manual'; entry?: FocusEntry } | { mode: 'settings' } | { mode: 'label' } | null>(null);
+  const [editor, setEditor] = useState<{ mode: 'manual'; entry?: FocusEntry } | { mode: 'label' } | null>(null);
   const [draftTitle, setDraftTitle] = useState('');
   const [deleting, setDeleting] = useState<FocusEntry | null>(null);
 
@@ -552,34 +551,17 @@ export function Focus({ userId }: { userId: string }) {
     }));
   }
 
+  function adjustPomoMinutes(delta: number) {
+    if (timer.phase !== 'idle' || timer.mode !== 'pomo') return;
+    const nextMinutes = Math.max(1, Math.min(1440, pomoMinutes + delta));
+    applyPresetMinutes(nextMinutes);
+  }
+
   async function saveModal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!editor || !supabase) return;
     const form = new FormData(event.currentTarget);
     setFormError('');
-
-    if (editor.mode === 'settings') {
-      const mins = Number(form.get('pomo_minutes'));
-      if (!Number.isInteger(mins) || mins < 1 || mins > 1440) {
-        setFormError('Choose a Pomo duration between 1 and 1,440 minutes.');
-        return;
-      }
-      setPomoMinutes(mins);
-      setTimer(prev => prev.mode === 'pomo'
-        ? {
-          ...prev,
-          phase: prev.phase === 'idle' ? 'idle' : prev.phase,
-          targetSeconds: mins * 60,
-          accumulatedMs: prev.phase === 'idle' ? 0 : prev.accumulatedMs,
-          startedAt: prev.phase === 'idle' ? null : prev.startedAt,
-        }
-        : prev.phase === 'idle'
-          ? { ...prev, mode: 'pomo', targetSeconds: mins * 60, accumulatedMs: 0, startedAt: null }
-          : prev);
-      setEditor(null);
-      setNotice(`Pomo timer set to ${mins} minutes.`);
-      return;
-    }
 
     if (editor.mode === 'label') {
       const nextLabel = draftTitle.trim().slice(0, 200);
@@ -759,8 +741,6 @@ export function Focus({ userId }: { userId: string }) {
     setCustomTasks(prev => prev.filter(item => item.toLowerCase() !== title.toLowerCase()));
   }
 
-  const isPresetMinute = PRESET_MINUTES.includes(pomoMinutes as (typeof PRESET_MINUTES)[number]);
-  const canEditTimerClock = timer.mode === 'pomo';
   const radius = 120;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - progress);
@@ -818,14 +798,6 @@ export function Focus({ userId }: { userId: string }) {
               >
                 {soundOn ? <Volume2 size={17}/> : <VolumeX size={17}/>}
               </button>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Timer settings"
-                onClick={() => { setFormError(''); setEditor({ mode: 'settings' }); }}
-              >
-                <MoreHorizontal size={18}/>
-              </button>
             </div>
           </div>
 
@@ -853,30 +825,36 @@ export function Focus({ userId }: { userId: string }) {
                   transform="rotate(-90 132 132)"
                 />
               </svg>
+              {timer.mode === 'pomo' && timer.phase === 'idle' && (
+                <button
+                  type="button"
+                  className="focus-adjust-btn focus-adjust-minus"
+                  aria-label="Decrease timer by 1 minute"
+                  onClick={() => adjustPomoMinutes(-1)}
+                  disabled={pomoMinutes <= 1}
+                >
+                  <span aria-hidden="true">−</span>
+                </button>
+              )}
+              {timer.mode === 'pomo' && timer.phase === 'idle' && (
+                <button
+                  type="button"
+                  className="focus-adjust-btn focus-adjust-plus"
+                  aria-label="Increase timer by 1 minute"
+                  onClick={() => adjustPomoMinutes(1)}
+                  disabled={pomoMinutes >= 1440}
+                >
+                  <Plus size={20} aria-hidden="true"/>
+                </button>
+              )}
               <div className="focus-clock-readout">
-                {canEditTimerClock ? (
-                  <button
-                    type="button"
-                    className="focus-clock-edit-btn"
-                    aria-label="Edit Pomo timer duration"
-                    onClick={() => { setFormError(''); setEditor({ mode: 'settings' }); }}
-                  >
-                    <span className="focus-clock-digits" aria-live="off">{formatClock(displayedSeconds)}</span>
-                    <span className="focus-clock-edit-hint">
-                      <Pencil size={11}/> Edit timer
-                    </span>
-                  </button>
-                ) : (
-                  <>
-                    <span className="focus-clock-digits" aria-live="off">{formatClock(displayedSeconds)}</span>
-                    {timer.phase !== 'idle' && (
-                      <small className="focus-clock-state">
-                        {timer.phase === 'running'
-                          ? (timer.mode === 'pomo' ? 'Focusing…' : 'Recording…')
-                          : 'Paused'}
-                      </small>
-                    )}
-                  </>
+                <span className="focus-clock-digits" aria-live="off">{formatClock(displayedSeconds)}</span>
+                {timer.phase !== 'idle' && (
+                  <small className="focus-clock-state">
+                    {timer.phase === 'running'
+                      ? (timer.mode === 'pomo' ? 'Focusing…' : 'Recording…')
+                      : 'Paused'}
+                  </small>
                 )}
               </div>
             </div>
@@ -929,15 +907,6 @@ export function Focus({ userId }: { userId: string }) {
                     {mins}m
                   </button>
                 ))}
-                <button
-                  type="button"
-                  className={!isPresetMinute ? 'focus-preset active' : 'focus-preset'}
-                  aria-label="Set custom Pomo duration"
-                  onClick={() => { setFormError(''); setEditor({ mode: 'settings' }); }}
-                >
-                  <Pencil size={11}/>
-                  {!isPresetMinute ? `${pomoMinutes}m` : 'Custom'}
-                </button>
               </div>
             )}
           </div>
@@ -1107,38 +1076,6 @@ export function Focus({ userId }: { userId: string }) {
               <div className="modal-actions">
                 <button type="button" className="quiet-button" onClick={() => setEditor(null)}>Cancel</button>
                 <button className="compact-primary">{saving ? 'Saving…' : 'Save record'}</button>
-              </div>
-            </fieldset>
-          </form>
-        </Modal>
-      )}
-
-      {editor?.mode === 'settings' && (
-        <Modal title="Edit Pomo timer" onClose={() => setEditor(null)}>
-          <form onSubmit={saveModal}>
-            <fieldset className="dashboard-fieldset">
-              <label>
-                Pomo length (minutes)
-                <input
-                  name="pomo_minutes"
-                  type="number"
-                  min={1}
-                  max={1440}
-                  step={1}
-                  required
-                  autoFocus
-                  defaultValue={pomoMinutes}
-                />
-              </label>
-              <p className="field-hint">
-                {timer.phase === 'idle'
-                  ? 'Enter any duration from 1 to 1,440 minutes. Applies immediately to your timer.'
-                  : 'Enter any duration from 1 to 1,440 minutes. Applies to your next Pomo session.'}
-              </p>
-              {formError && <p className="message error" role="alert">{formError}</p>}
-              <div className="modal-actions">
-                <button type="button" className="quiet-button" onClick={() => setEditor(null)}>Cancel</button>
-                <button className="compact-primary">Save timer</button>
               </div>
             </fieldset>
           </form>

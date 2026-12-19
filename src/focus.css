@@ -131,6 +131,42 @@
   gap: 6px;
 }
 
+.focus-adjust-btn {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e2e5ef;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #4f7cf6;
+  box-shadow: 0 6px 16px rgba(24, 28, 44, 0.08);
+  transform: translateY(-50%);
+}
+
+.focus-adjust-btn:hover:not(:disabled) {
+  border-color: #5584f7;
+  background: #ebf1ff;
+}
+
+.focus-adjust-btn:disabled {
+  color: #b2b7c5;
+  box-shadow: none;
+}
+
+.focus-adjust-minus {
+  left: -12px;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.focus-adjust-plus {
+  right: -12px;
+}
+
 .focus-clock-edit-btn {
   display: flex;
   flex-direction: column;
