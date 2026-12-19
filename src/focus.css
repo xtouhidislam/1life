@@ -147,19 +147,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 0;
   line-height: 1;
 }
 
 .focus-clock-input {
   appearance: textfield;
   -moz-appearance: textfield;
-  width: 112px;
-  height: 70px;
+  width: 86px;
+  height: 64px;
   margin: 0;
-  padding: 4px 2px;
-  border: 1px solid transparent;
-  border-radius: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   background: transparent;
   color: #1e2028;
   font-family: inherit;
@@ -170,11 +170,11 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
   outline: none;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s ease;
 }
 
 .focus-clock-input:last-child {
-  width: 82px;
+  width: 86px;
 }
 
 .focus-clock-input::-webkit-inner-spin-button,
@@ -184,14 +184,12 @@
 }
 
 .focus-clock-input:hover {
-  border-color: #e5e8f0;
-  background: #f8f9fc;
+  color: #4f7cf6;
 }
 
 .focus-clock-input:focus {
-  border-color: #5584f7;
-  background: #f5f7ff;
-  box-shadow: 0 0 0 3px rgba(85, 132, 247, 0.12);
+  color: #4f7cf6;
+  box-shadow: none;
 }
 
 .focus-clock-separator {
@@ -199,7 +197,8 @@
   font-size: 54px;
   font-weight: 500;
   line-height: 1;
-  transform: translateY(-3px);
+  margin: 0 -2px;
+  transform: translateY(-2px);
 }
 
 .focus-clock-digits {
@@ -660,12 +659,12 @@
     font-size: 44px;
   }
   .focus-clock-input {
-    width: 96px;
-    height: 60px;
+    width: 74px;
+    height: 58px;
     font-size: 44px;
   }
   .focus-clock-input:last-child {
-    width: 70px;
+    width: 74px;
   }
   .focus-clock-separator {
     font-size: 44px;

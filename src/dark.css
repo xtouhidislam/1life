@@ -738,14 +738,12 @@
 }
 
 :root[data-theme="dark"] .focus-clock-input:hover {
-  border-color: var(--line);
-  background: var(--surface-soft);
+  color: #8ab0ff;
 }
 
 :root[data-theme="dark"] .focus-clock-input:focus {
-  border-color: #79a1ff;
-  background: rgba(91, 134, 247, 0.08);
-  box-shadow: 0 0 0 3px rgba(91, 134, 247, 0.14);
+  color: #8ab0ff;
+  box-shadow: none;
 }
 
 :root[data-theme="dark"] .focus-clock-separator {
