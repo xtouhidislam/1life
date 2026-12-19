@@ -36,7 +36,7 @@ type FocusEntry = {
 type FocusMode = 'pomo' | 'stopwatch';
 type FocusSessionType = 'pomodoro' | 'stopwatch' | 'manual';
 type TimerPhase = 'idle' | 'running' | 'paused';
-type TaskCategory = 'daily' | 'learning' | 'exercise' | 'custom';
+type TaskCategory = 'daily' | 'learning' | 'automation' | 'exercise' | 'custom';
 type TaskOption = {
   id: string;
   title: string;
@@ -62,6 +62,7 @@ const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 const CATEGORY_COLORS: Record<TaskCategory, string> = {
   daily: '#9545db',
   learning: '#5b5ce6',
+  automation: '#d18a36',
   exercise: '#3d9b54',
   custom: '#4f7cf6',
 };
@@ -222,6 +223,7 @@ export function Focus({ userId }: { userId: string }) {
       meta: `Week ${week.number}`,
     })),
   );
+  const [automationOptions, setAutomationOptions] = useState<TaskOption[]>([]);
   const [sessionTypeSupported, setSessionTypeSupported] = useState(true);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -366,6 +368,7 @@ export function Focus({ userId }: { userId: string }) {
       if (!learningRes.error && learningRes.data && typeof learningRes.data === 'object') {
         const state = learningRes.data as { weeks?: LearningWeek[]; projects?: LearningProject[] };
         const nextLearning: TaskOption[] = [];
+        const nextAutomation: TaskOption[] = [];
         const weeks = Array.isArray(state.weeks) ? state.weeks : [];
         const projects = Array.isArray(state.projects) ? state.projects : [];
         const activeWeek = weeks.find(w => w.unlocked && w.done < w.total);
@@ -386,6 +389,13 @@ export function Focus({ userId }: { userId: string }) {
             color: CATEGORY_COLORS.learning,
             meta: project.unlocked ? 'AI Project' : 'Project · Locked',
           });
+          nextAutomation.push({
+            id: `automation-project-${project.id}`,
+            title: project.title,
+            category: 'automation',
+            color: CATEGORY_COLORS.automation,
+            meta: project.unlocked ? 'AI Automation' : 'Automation · Locked',
+          });
         }
         for (const week of weeks) {
           if (activeWeek && week.number === activeWeek.number) continue;
@@ -398,6 +408,7 @@ export function Focus({ userId }: { userId: string }) {
           });
         }
         if (nextLearning.length > 0) setLearningOptions(nextLearning);
+        setAutomationOptions(nextAutomation);
       }
     } catch (e) {
       if (seq === loadSeq.current) setError(errorMessage(e));
@@ -554,9 +565,17 @@ export function Focus({ userId }: { userId: string }) {
         return;
       }
       setPomoMinutes(mins);
-      if (timer.phase === 'idle') {
-        setTimer(prev => ({ ...prev, mode: 'pomo', targetSeconds: mins * 60 }));
-      }
+      setTimer(prev => prev.mode === 'pomo'
+        ? {
+          ...prev,
+          phase: prev.phase === 'idle' ? 'idle' : prev.phase,
+          targetSeconds: mins * 60,
+          accumulatedMs: prev.phase === 'idle' ? 0 : prev.accumulatedMs,
+          startedAt: prev.phase === 'idle' ? null : prev.startedAt,
+        }
+        : prev.phase === 'idle'
+          ? { ...prev, mode: 'pomo', targetSeconds: mins * 60, accumulatedMs: 0, startedAt: null }
+          : prev);
       setEditor(null);
       setNotice(`Pomo timer set to ${mins} minutes.`);
       return;
@@ -679,7 +698,7 @@ export function Focus({ userId }: { userId: string }) {
     const knownTitles = new Set<string>();
     const combined: TaskOption[] = [];
 
-    for (const option of [...dailyOptions, ...learningOptions, ...exerciseOptions]) {
+    for (const option of [...dailyOptions, ...learningOptions, ...automationOptions, ...exerciseOptions]) {
       knownTitles.add(option.title.toLowerCase());
       combined.push(option);
     }
@@ -713,7 +732,7 @@ export function Focus({ userId }: { userId: string }) {
     }
 
     return combined;
-  }, [dailyOptions, learningOptions, exerciseOptions, customTasks, entries]);
+  }, [dailyOptions, learningOptions, automationOptions, exerciseOptions, customTasks, entries]);
 
   function openLabelModal() {
     setFormError('');
@@ -741,7 +760,7 @@ export function Focus({ userId }: { userId: string }) {
   }
 
   const isPresetMinute = PRESET_MINUTES.includes(pomoMinutes as (typeof PRESET_MINUTES)[number]);
-  const canEditTimerClock = timer.mode === 'pomo' && timer.phase === 'idle';
+  const canEditTimerClock = timer.mode === 'pomo';
   const radius = 120;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - progress);
@@ -1180,7 +1199,8 @@ export function Focus({ userId }: { userId: string }) {
 const PICKER_TABS: { value: 'all' | TaskCategory; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'daily', label: 'Daily' },
-  { value: 'learning', label: 'AI & Automation' },
+  { value: 'learning', label: 'Learning' },
+  { value: 'automation', label: 'Automations' },
   { value: 'exercise', label: 'Exercise' },
   { value: 'custom', label: 'Custom' },
 ];
