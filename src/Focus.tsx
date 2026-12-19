@@ -27,19 +27,11 @@ type FocusEntry = {
   minutes: number;
   created_at?: string;
   session_type?: 'pomodoro' | 'stopwatch' | 'manual';
-  personal_task_id?: string | null;
-  personal_subtask_id?: string | null;
 };
 
 type FocusMode = 'pomo' | 'stopwatch';
 type FocusSessionType = 'pomodoro' | 'stopwatch' | 'manual';
 type TimerPhase = 'idle' | 'running' | 'paused';
-type PersonalFocusTask = {
-  id: string;
-  title: string;
-  color: string;
-  subtasks: { id: string; title: string }[];
-};
 type TodayTask = { title: string; color: string };
 type SavedTimer = {
   mode: FocusMode;
@@ -48,24 +40,19 @@ type SavedTimer = {
   accumulatedMs: number;
   startedAt: number | null;
   label: string;
-  personalTaskId: string | null;
-  personalSubtaskId: string | null;
 };
 
 const STORAGE_KEY = '1life_focus_timer_v1';
 const SETTINGS_KEY = '1life_focus_settings_v1';
 
-function isPersonalTaskMigrationMissing(error: unknown): boolean {
+function isSessionTypeMissing(error: unknown): boolean {
   const e = error as { message?: string; code?: string };
-  return ['42703', 'PGRST204'].includes(e?.code ?? '')
-    || /personal_tasks|personal_subtasks|personal_task_id|personal_subtask_id|session_type/i.test(e?.message ?? '');
+  return (['42703', 'PGRST204'].includes(e?.code ?? '') && /session_type/i.test(e?.message ?? ''))
+    || /column .*session_type.* does not exist/i.test(e?.message ?? '');
 }
 
 const errorMessage = (error: unknown) => {
   const e = error as { message?: string; code?: string };
-  if (isPersonalTaskMigrationMissing(error)) {
-    return 'Personal task focus tracking needs the 202612080010_personal_tasks.sql migration. Apply it in Supabase to enable task links.';
-  }
   return ['PGRST202', 'PGRST205', '42P01'].includes(e?.code ?? '')
     ? 'Focus setup is needed. Run 202610310003_dashboard.sql in Supabase SQL Editor, then retry.'
     : e?.message || 'Unable to connect. Please try again.';
@@ -160,8 +147,6 @@ function loadSavedTimer(defaultMinutes: number): SavedTimer {
     accumulatedMs: 0,
     startedAt: null,
     label: '',
-    personalTaskId: null,
-    personalSubtaskId: null,
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -175,71 +160,10 @@ function loadSavedTimer(defaultMinutes: number): SavedTimer {
       accumulatedMs: typeof parsed.accumulatedMs === 'number' && parsed.accumulatedMs >= 0 ? parsed.accumulatedMs : 0,
       startedAt: typeof parsed.startedAt === 'number' ? parsed.startedAt : null,
       label: typeof parsed.label === 'string' ? parsed.label : '',
-      personalTaskId: typeof parsed.personalTaskId === 'string' ? parsed.personalTaskId : null,
-      personalSubtaskId: typeof parsed.personalSubtaskId === 'string' ? parsed.personalSubtaskId : null,
     };
   } catch {
     return fallback;
   }
-}
-
-function personalTargetValue(taskId?: string | null, subtaskId?: string | null): string {
-  if (subtaskId) return `subtask:${subtaskId}`;
-  if (taskId) return `task:${taskId}`;
-  return '';
-}
-
-function personalTargetIds(value: string, tasks: PersonalFocusTask[]): { taskId: string | null; subtaskId: string | null } {
-  if (value.startsWith('task:')) return { taskId: value.slice(5), subtaskId: null };
-  if (value.startsWith('subtask:')) {
-    const subtaskId = value.slice(8);
-    const task = tasks.find(item => item.subtasks.some(subtask => subtask.id === subtaskId));
-    return { taskId: task?.id ?? null, subtaskId: task ? subtaskId : null };
-  }
-  return { taskId: null, subtaskId: null };
-}
-
-function PersonalTaskPicker({
-  tasks,
-  selected,
-  disabled,
-  unavailableReason,
-}: {
-  tasks: PersonalFocusTask[];
-  selected: string;
-  disabled: boolean;
-  unavailableReason: string;
-}) {
-  const [selectedValue, setSelectedValue] = useState(selected);
-  const selectedTask = tasks.find(task =>
-    selectedValue === `task:${task.id}`
-    || (selectedValue.startsWith('subtask:') && task.subtasks.some(subtask => selectedValue === `subtask:${subtask.id}`)),
-  );
-  useEffect(() => setSelectedValue(selected), [selected]);
-
-  return (
-    <label>
-      Personal task (optional)
-      <select name="personal_target" value={selectedValue} onChange={event => setSelectedValue(event.currentTarget.value)} disabled={disabled || Boolean(unavailableReason)}>
-        <option value="">No linked task</option>
-        {tasks.map(task => (
-          <optgroup key={task.id} label={task.title}>
-            <option value={`task:${task.id}`}>Category only</option>
-            {task.subtasks.map(subtask => (
-              <option key={subtask.id} value={`subtask:${subtask.id}`}>{subtask.title}</option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
-      {selectedTask && (
-        <span className="focus-linked-task">
-          <span className="focus-task-color" style={{ backgroundColor: selectedTask.color }} aria-hidden="true"/>
-          {selectedTask.title}
-        </span>
-      )}
-      {unavailableReason && <small className="field-hint">{unavailableReason}</small>}
-    </label>
-  );
 }
 
 export function Focus({ userId }: { userId: string }) {
@@ -252,10 +176,7 @@ export function Focus({ userId }: { userId: string }) {
 
   const [entries, setEntries] = useState<FocusEntry[]>([]);
   const [todayTasks, setTodayTasks] = useState<TodayTask[]>([]);
-  const [personalTasks, setPersonalTasks] = useState<PersonalFocusTask[]>([]);
-  const [personalTaskError, setPersonalTaskError] = useState('');
-  const [personalTaskMigrationMissing, setPersonalTaskMigrationMissing] = useState(false);
-  const [personalTasksLoading, setPersonalTasksLoading] = useState(true);
+  const [sessionTypeSupported, setSessionTypeSupported] = useState(true);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -266,7 +187,6 @@ export function Focus({ userId }: { userId: string }) {
   const [deleting, setDeleting] = useState<FocusEntry | null>(null);
 
   const loadSeq = useRef(0);
-  const personalLoadSeq = useRef(0);
   const savingLock = useRef(false);
   const completedRef = useRef(false);
 
@@ -308,7 +228,7 @@ export function Focus({ userId }: { userId: string }) {
       const [focusRes, taskRes] = await Promise.all([
         supabase
           .from('focus_logs')
-          .select('id, entry_date, title, minutes, created_at, session_type, personal_task_id, personal_subtask_id')
+          .select('id, entry_date, title, minutes, created_at, session_type')
           .eq('user_id', userId)
           .order('entry_date', { ascending: false })
           .order('created_at', { ascending: false })
@@ -324,9 +244,8 @@ export function Focus({ userId }: { userId: string }) {
           .limit(12),
       ]);
       let focusData = focusRes.data;
-      if (focusRes.error && isPersonalTaskMigrationMissing(focusRes.error)) {
-        setPersonalTaskError('Apply 202612080010_personal_tasks.sql in Supabase to enable task-linked focus tracking.');
-        setPersonalTaskMigrationMissing(true);
+      if (focusRes.error && isSessionTypeMissing(focusRes.error)) {
+        setSessionTypeSupported(false);
         const fallback = await supabase
           .from('focus_logs')
           .select('id, entry_date, title, minutes, created_at')
@@ -339,11 +258,11 @@ export function Focus({ userId }: { userId: string }) {
         focusData = (fallback.data ?? []).map(entry => ({
           ...entry,
           session_type: 'manual' as const,
-          personal_task_id: null,
-          personal_subtask_id: null,
         }));
       } else if (focusRes.error) {
         throw focusRes.error;
+      } else {
+        setSessionTypeSupported(true);
       }
       if (seq !== loadSeq.current) return;
       setEntries((focusData ?? []) as FocusEntry[]);
@@ -362,54 +281,10 @@ export function Focus({ userId }: { userId: string }) {
     }
   }
 
-  async function loadPersonalTasks() {
-    const seq = ++personalLoadSeq.current;
-    setPersonalTasksLoading(true);
-    if (!supabase) {
-      setPersonalTaskError('Connect Supabase to select a personal task.');
-      setPersonalTaskMigrationMissing(false);
-      setPersonalTasksLoading(false);
-      return;
-    }
-    try {
-      const [taskRes, subtaskRes] = await Promise.all([
-        supabase.from('personal_tasks').select('id, title, color').eq('user_id', userId).order('position').order('created_at'),
-        supabase.from('personal_subtasks').select('id, task_id, title').eq('user_id', userId).order('position').order('created_at'),
-      ]);
-      if (taskRes.error) throw taskRes.error;
-      if (subtaskRes.error) throw subtaskRes.error;
-      if (seq !== personalLoadSeq.current) return;
-      const subtasks = new Map<string, { id: string; title: string }[]>();
-      for (const subtask of subtaskRes.data ?? []) {
-        const list = subtasks.get(subtask.task_id) ?? [];
-        list.push({ id: subtask.id, title: subtask.title });
-        subtasks.set(subtask.task_id, list);
-      }
-      setPersonalTasks((taskRes.data ?? []).map(task => ({
-        id: task.id,
-        title: task.title,
-        color: task.color,
-        subtasks: subtasks.get(task.id) ?? [],
-      })));
-      setPersonalTaskError('');
-      setPersonalTaskMigrationMissing(false);
-    } catch (e) {
-      if (seq === personalLoadSeq.current) {
-        setPersonalTasks([]);
-        setPersonalTaskError(errorMessage(e));
-        setPersonalTaskMigrationMissing(isPersonalTaskMigrationMissing(e));
-      }
-    } finally {
-      if (seq === personalLoadSeq.current) setPersonalTasksLoading(false);
-    }
-  }
-
   useEffect(() => {
     void loadEntries();
-    void loadPersonalTasks();
     return () => {
       loadSeq.current++;
-      personalLoadSeq.current++;
     };
   }, [userId, today]);
 
@@ -427,8 +302,6 @@ export function Focus({ userId }: { userId: string }) {
     minutes: number,
     entryDate = today,
     sessionType: FocusSessionType = timer.mode === 'pomo' ? 'pomodoro' : 'stopwatch',
-    personalTaskId = timer.personalTaskId,
-    personalSubtaskId = timer.personalSubtaskId,
   ) {
     if (!supabase || savingLock.current) return;
     savingLock.current = true;
@@ -436,9 +309,6 @@ export function Focus({ userId }: { userId: string }) {
     setError('');
     setNotice('');
     try {
-      if (personalTaskMigrationMissing && (personalTaskId || personalSubtaskId)) {
-        throw new Error('Apply the personal tasks migration before saving a linked focus session.');
-      }
       const clampedMinutes = Math.max(1, Math.min(1440, Math.round(minutes)));
       const cleanTitle = title.trim() || (timer.mode === 'pomo' ? 'Pomo Focus' : 'Focus Session');
       const { error } = await supabase
@@ -448,11 +318,7 @@ export function Focus({ userId }: { userId: string }) {
           entry_date: entryDate,
           title: cleanTitle,
           minutes: clampedMinutes,
-          ...(personalTaskMigrationMissing ? {} : {
-            session_type: sessionType,
-            personal_task_id: personalTaskId,
-            personal_subtask_id: personalSubtaskId,
-          }),
+          ...(sessionTypeSupported ? { session_type: sessionType } : {}),
         })
         .select('id')
         .single();
@@ -535,7 +401,7 @@ export function Focus({ userId }: { userId: string }) {
     const sessionTitle = timer.label.trim() || (timer.mode === 'pomo' ? 'Pomo Focus' : 'Focus Session');
     const sessionType = timer.mode === 'stopwatch' ? 'stopwatch' : remainingSeconds <= 0 ? 'pomodoro' : 'manual';
     resetTimer();
-    await recordSession(sessionTitle, minutes, dhakaDate(), sessionType, timer.personalTaskId, timer.personalSubtaskId);
+    await recordSession(sessionTitle, minutes, dhakaDate(), sessionType);
   }
 
   function applyPresetMinutes(mins: number) {
@@ -573,12 +439,9 @@ export function Focus({ userId }: { userId: string }) {
 
     if (editor.mode === 'label') {
       const nextLabel = String(form.get('focus_label') ?? '').trim().slice(0, 200);
-      const target = personalTargetIds(String(form.get('personal_target') ?? ''), personalTasks);
       setTimer(prev => ({
         ...prev,
         label: nextLabel,
-        personalTaskId: target.taskId,
-        personalSubtaskId: target.subtaskId,
       }));
       setEditor(null);
       return;
@@ -594,7 +457,6 @@ export function Focus({ userId }: { userId: string }) {
       setFormError('Enter whole minutes between 1 and 1,440.');
       return;
     }
-    const target = personalTargetIds(String(form.get('personal_target') ?? ''), personalTasks);
     if (savingLock.current) return;
     savingLock.current = true;
     setSaving(true);
@@ -604,21 +466,13 @@ export function Focus({ userId }: { userId: string }) {
           title,
           entry_date,
           minutes,
-          ...(personalTaskMigrationMissing ? {} : {
-            personal_task_id: target.taskId,
-            personal_subtask_id: target.subtaskId,
-          }),
         }).eq('id', editor.entry.id).eq('user_id', userId).select('id').single()
         : await supabase.from('focus_logs').insert({
           user_id: userId,
           title,
           entry_date,
           minutes,
-          ...(personalTaskMigrationMissing ? {} : {
-            session_type: 'manual' as const,
-            personal_task_id: target.taskId,
-            personal_subtask_id: target.subtaskId,
-          }),
+          ...(sessionTypeSupported ? { session_type: 'manual' as const } : {}),
         }).select('id').single();
       if (result.error) throw result.error;
       setEditor(null);
@@ -669,10 +523,6 @@ export function Focus({ userId }: { userId: string }) {
     }
     return Array.from(map.entries());
   }, [entries]);
-  const personalTasksById = useMemo(
-    () => new Map(personalTasks.map(task => [task.id, task] as const)),
-    [personalTasks],
-  );
 
   const radius = 120;
   const circumference = 2 * Math.PI * radius;
@@ -893,9 +743,7 @@ export function Focus({ userId }: { userId: string }) {
                   <div className="focus-day-group" key={date}>
                     <h3>{groupDateLabel(date, today)}</h3>
                     <div className="focus-day-list">
-                      {dayEntries.map(entry => {
-                        const linkedTask = personalTasksById.get(entry.personal_task_id ?? '');
-                        return (
+                      {dayEntries.map(entry => (
                           <article className="focus-record-item" key={entry.id}>
                             <div className="focus-timeline-rail" aria-hidden="true">
                               <span className="focus-timeline-badge">
@@ -930,16 +778,9 @@ export function Focus({ userId }: { userId: string }) {
                                 </div>
                               </div>
                               <p className="focus-record-title">{entry.title}</p>
-                              {linkedTask && (
-                                <span className="focus-record-category">
-                                  <span className="focus-task-color" style={{ backgroundColor: linkedTask.color }} aria-hidden="true"/>
-                                  {linkedTask.title}
-                                </span>
-                              )}
                             </div>
                           </article>
-                        );
-                      })}
+                      ))}
                     </div>
                   </div>
                 ))}
@@ -991,12 +832,6 @@ export function Focus({ userId }: { userId: string }) {
                   defaultValue={editor.entry?.minutes ?? pomoMinutes}
                 />
               </label>
-              <PersonalTaskPicker
-                tasks={personalTasks}
-                selected={personalTargetValue(editor.entry?.personal_task_id, editor.entry?.personal_subtask_id)}
-                disabled={saving}
-                unavailableReason={personalTasksLoading ? 'Loading personal tasks…' : personalTaskError}
-              />
               {formError && <p className="message error" role="alert">{formError}</p>}
               <div className="modal-actions">
                 <button type="button" className="quiet-button" onClick={() => setEditor(null)}>Cancel</button>
@@ -1049,12 +884,6 @@ export function Focus({ userId }: { userId: string }) {
                   placeholder="e.g. Deep work, Reading, Study"
                 />
               </label>
-              <PersonalTaskPicker
-                tasks={personalTasks}
-                selected={personalTargetValue(timer.personalTaskId, timer.personalSubtaskId)}
-                disabled={false}
-                unavailableReason={personalTasksLoading ? 'Loading personal tasks…' : personalTaskError}
-              />
               {todayTasks.length > 0 && (
                 <div className="focus-task-picks">
                   <span>Or pick from today&apos;s tasks</span>
@@ -1065,7 +894,7 @@ export function Focus({ userId }: { userId: string }) {
                         type="button"
                         className="quiet-button"
                         onClick={() => {
-                          setTimer(prev => ({ ...prev, label: task.title, personalTaskId: null, personalSubtaskId: null }));
+                          setTimer(prev => ({ ...prev, label: task.title }));
                           setEditor(null);
                         }}
                       >

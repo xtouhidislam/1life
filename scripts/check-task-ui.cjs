@@ -13,9 +13,7 @@ const assert = require('node:assert/strict');
       localStorage.setItem('sb-pvsvswcfolyyjhzggbrx-auth-token', JSON.stringify({ access_token, refresh_token: 'test-refresh', expires_at: exp, expires_in: 3600, token_type: 'bearer', user }));
     }, { user, exp, access_token });
     let items = [], templates = [{ id: 'target-1', title: 'Read 10 pages', tag: 'Reading', priority: 'medium', color: '#66845c', days: [0,1,2,3,4,5,6], archived_from: null }];
-    const personalTasks = [{ id: 'personal-1', title: 'Study', color: '#568aa2' }];
-    const personalSubtasks = [];
-    const focusEntries = [{ id: 'focus-1', entry_date: '2026-12-07', title: 'Study session', minutes: 25, created_at: new Date().toISOString(), personal_task_id: 'personal-1', personal_subtask_id: null, session_type: 'pomodoro' }];
+    const focusEntries = [{ id: 'focus-1', entry_date: '2026-12-07', title: 'Study session', minutes: 25, created_at: new Date().toISOString(), session_type: 'pomodoro' }];
     let blocks = [{ id: 'block-1', title: 'Sleep', routine: 'weekday', start_time: '00:00:00', end_time: '05:30:00' }];
     let fail = false, serial = 0;
     await page.route('https://pvsvswcfolyyjhzggbrx.supabase.co/**', async route => {
@@ -33,7 +31,7 @@ const assert = require('node:assert/strict');
       }
       const table = url.pathname.split('/').pop();
       if (table === 'profiles') return send(null, 201);
-      let rows = table === 'task_items' ? items : table === 'task_templates' ? templates : table === 'personal_tasks' ? personalTasks : table === 'personal_subtasks' ? personalSubtasks : table === 'focus_logs' ? focusEntries : blocks;
+      let rows = table === 'task_items' ? items : table === 'task_templates' ? templates : table === 'focus_logs' ? focusEntries : blocks;
       const id = url.searchParams.get('id')?.replace('eq.', '');
       if (method === 'GET') {
         if (table === 'task_items') rows = rows.filter(row => row.task_date === url.searchParams.get('task_date')?.replace('eq.', ''));
@@ -102,29 +100,13 @@ const assert = require('node:assert/strict');
     await page.getByLabel('End time', { exact: true }).fill('05:30');
     await page.getByRole('button', { name: 'Save changes' }).click();
     await page.getByText('360 minutes', { exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Focus', exact: true }).first().click();
-    await page.locator('.focus-record-category .focus-task-color').waitFor();
-    assert.equal(await page.locator('.focus-record-category .focus-task-color').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(86, 138, 162)');
-    await page.locator('.focus-target-trigger').click();
-    await page.locator('select[name="personal_target"]:not([disabled])').waitFor();
-    await page.locator('select[name="personal_target"]').selectOption('task:personal-1');
-    await page.locator('.focus-linked-task .focus-task-color').waitFor();
-    assert.equal(await page.locator('.focus-linked-task .focus-task-color').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(86, 138, 162)');
-    await page.getByRole('button', { name: 'Set focus', exact: true }).click();
     await page.getByRole('button', { name: 'Task manager', exact: true }).click();
+    assert.equal(await page.getByRole('tab', { name: 'My tasks', exact: true }).count(), 0);
     await page.setViewportSize({ width: 390, height: 844 });
     for (const name of ['Weekly routine', 'Repeating targets', 'Daily tasks & history']) {
       await page.getByRole('tab', { name, exact: true }).click();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} must fit mobile`);
     }
-    await page.getByRole('tab', { name: 'My tasks', exact: true }).click();
-    await page.waitForFunction(() => {
-      const tabs = document.querySelector('.task-manager .task-tabs');
-      const active = tabs?.querySelector('[aria-selected="true"]');
-      if (!tabs || !active) return false;
-      const tabsRect = tabs.getBoundingClientRect(), activeRect = active.getBoundingClientRect();
-      return tabs.scrollLeft > 0 && activeRect.left >= tabsRect.left - 1 && activeRect.right <= tabsRect.right + 1;
-    });
     await page.getByRole('button', { name: 'Focus', exact: true }).first().click();
     await page.getByRole('button', { name: 'Add manual focus record', exact: true }).click();
     await page.waitForFunction(() => {
@@ -140,6 +122,6 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'));
     assert.equal(await page.getByRole('alert').count(), 0);
     assert.deepEqual(errors, []);
-    console.log('PASS (mock backend): task add/edit/complete/filter/delete; visible task swatches; date history; target edit/delete; overnight routine edit; focus category colors; all views fit mobile; missing migration error and retry; no browser exceptions.');
+    console.log('PASS (mock backend): task add/edit/complete/filter/delete; visible task swatches; date history; target edit/delete; overnight routine edit; My tasks removed; all views fit mobile; missing migration error and retry; no browser exceptions.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

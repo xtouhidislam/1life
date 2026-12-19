@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Check, ChevronLeft, ChevronRight, Clock, Pencil, Plus, Repeat2, Trash2 } from 'lucide-react';
 import { Modal } from './Modal';
-import { PersonalTasks } from './PersonalTasks';
 import { supabase } from './supabase';
 import { dateLabel, dhakaDate, duration, overlaps, shiftDate, timeLabel, weekday } from './task-utils';
 
@@ -18,7 +17,7 @@ const colors = ['#66845c', '#568aa2', '#b78b4b', '#a07b92', '#7b79aa', '#c07862'
 export function TaskManager({ userId }: { userId: string }) {
   const [today, setToday] = useState(dhakaDate());
   const [date, setDate] = useState(dhakaDate());
-  const [tab, setTab] = useState<'day' | 'targets' | 'routine' | 'personal'>('day');
+  const [tab, setTab] = useState<'day' | 'targets' | 'routine'>('day');
   const [filter, setFilter] = useState('all');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -162,7 +161,7 @@ export function TaskManager({ userId }: { userId: string }) {
   const completed = tasks.filter(task => task.completed_at).length;
   const selectedBlocks = blocks.filter(block => block.routine === routine);
   const conflict = selectedBlocks.some((block, i) => selectedBlocks.slice(i + 1).some(other => overlaps(block, other)));
-  const views = [['day', 'Daily tasks & history'], ['targets', 'Repeating targets'], ['routine', 'Weekly routine'], ['personal', 'My tasks']] as const;
+  const views = [['day', 'Daily tasks & history'], ['targets', 'Repeating targets'], ['routine', 'Weekly routine']] as const;
   const renderTabs = () => (
     <div className="task-tabs" ref={tabsRef} role="tablist" aria-label="Task manager views">
       {views.map(([value, label]) => (
@@ -172,15 +171,6 @@ export function TaskManager({ userId }: { userId: string }) {
       ))}
     </div>
   );
-
-  if (tab === 'personal') {
-    return (
-      <div className="task-manager">
-        {renderTabs()}
-        <PersonalTasks userId={userId}/>
-      </div>
-    );
-  }
 
   return <div className="task-manager">
     {renderTabs()}
