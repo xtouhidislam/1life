@@ -108,19 +108,31 @@
 
 .focus-ring-track {
   fill: none;
+  stroke: #f1edf7;
+  stroke-width: 16;
+}
+
+.focus-ring-frame {
+  fill: none;
   stroke: #eceef4;
-  stroke-width: 4;
+  stroke-width: 3;
 }
 
 .focus-ring-arc {
   fill: none;
-  stroke: #5b86f7;
-  stroke-width: 5;
+  stroke: url(#focus-ring-gradient);
+  stroke-width: 16;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.3s linear;
+  transition: stroke-dashoffset 0.25s linear;
 }
 .focus-ring-arc.active {
-  stroke: #4f7cf6;
+  filter: url(#focus-ring-glow);
+  animation: focus-ring-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes focus-ring-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.82; }
 }
 
 .focus-clock-readout {

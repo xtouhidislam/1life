@@ -752,7 +752,7 @@ export function Focus({ userId }: { userId: string }) {
     setCustomTasks(prev => prev.filter(item => item.toLowerCase() !== title.toLowerCase()));
   }
 
-  const radius = 120;
+  const radius = 112;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - progress);
 
@@ -825,6 +825,21 @@ export function Focus({ userId }: { userId: string }) {
 
             <div className="focus-ring-wrap">
               <svg className="focus-ring-svg" viewBox="0 0 264 264" width="264" height="264" aria-hidden="true">
+                <defs>
+                  <linearGradient id="focus-ring-gradient" x1="132" y1="20" x2="132" y2="244" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#c47af8"/>
+                    <stop offset="55%" stopColor="#9545db"/>
+                    <stop offset="100%" stopColor="#f59b38"/>
+                  </linearGradient>
+                  <filter id="focus-ring-glow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="3" result="blur"/>
+                    <feMerge>
+                      <feMergeNode in="blur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+                <circle className="focus-ring-frame" cx="132" cy="132" r="124"/>
                 <circle className="focus-ring-track" cx="132" cy="132" r={radius}/>
                 <circle
                   className={timer.phase === 'running' ? 'focus-ring-arc active' : 'focus-ring-arc'}
