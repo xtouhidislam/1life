@@ -725,6 +725,17 @@
   margin-top: 18px;
 }
 
+:root .dashboard-project {
+  margin-top: 18px;
+  min-width: 0;
+}
+
+:root .dashboard-project > .dash-card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 24px;
+}
+
 :root .growth-card { background: #fff; }
 :root .dash-card h2 {
   font-size: 17px;
@@ -1866,6 +1877,9 @@
   :root .metric-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
   :root .metric-card { padding: 14px; border-radius: 18px; }
   :root .metric-card > strong { font-size: clamp(18px, 5vw, 22px); }
+  :root .dashboard-project {
+    margin-top: 14px;
+  }
   :root :is(.dash-card, .task-surface, .knowledge-card, .expense-card, .exercise-card, .week-detail, .learning-tree) {
     padding: 18px 15px;
     border-radius: 20px;
