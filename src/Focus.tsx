@@ -14,10 +14,14 @@ import {
   Trash2,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import { supabase } from './supabase';
 import { Modal } from './Modal';
-import { dhakaDate } from './task-utils';
+import { dhakaDate, weekday } from './task-utils';
+import type { LearningProject, LearningWeek } from './learning-utils';
+import exercisePlan from '../data/exercise-plan.json';
+import learningRoadmap from '../data/learning-roadmap.json';
 import './focus.css';
 
 type FocusEntry = {
@@ -32,7 +36,15 @@ type FocusEntry = {
 type FocusMode = 'pomo' | 'stopwatch';
 type FocusSessionType = 'pomodoro' | 'stopwatch' | 'manual';
 type TimerPhase = 'idle' | 'running' | 'paused';
-type TodayTask = { title: string; color: string };
+type TaskCategory = 'daily' | 'learning' | 'exercise' | 'custom';
+type TaskOption = {
+  id: string;
+  title: string;
+  category: TaskCategory;
+  color: string;
+  meta?: string;
+  removable?: boolean;
+};
 type SavedTimer = {
   mode: FocusMode;
   phase: TimerPhase;
@@ -44,6 +56,15 @@ type SavedTimer = {
 
 const STORAGE_KEY = '1life_focus_timer_v1';
 const SETTINGS_KEY = '1life_focus_settings_v1';
+const CUSTOM_TASKS_KEY = '1life_focus_custom_tasks_v1';
+const PRESET_MINUTES = [15, 25, 45, 60] as const;
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const CATEGORY_COLORS: Record<TaskCategory, string> = {
+  daily: '#9545db',
+  learning: '#5b5ce6',
+  exercise: '#3d9b54',
+  custom: '#4f7cf6',
+};
 
 function isSessionTypeMissing(error: unknown): boolean {
   const e = error as { message?: string; code?: string };
@@ -131,11 +152,26 @@ function loadSettings(): { pomoMinutes: number; soundOn: boolean } {
     const parsed = JSON.parse(raw) as { pomoMinutes?: number; soundOn?: boolean };
     const pomoMinutes = Number(parsed.pomoMinutes);
     return {
-      pomoMinutes: Number.isInteger(pomoMinutes) && pomoMinutes >= 1 && pomoMinutes <= 180 ? pomoMinutes : 25,
+      pomoMinutes: Number.isInteger(pomoMinutes) && pomoMinutes >= 1 && pomoMinutes <= 1440 ? pomoMinutes : 25,
       soundOn: parsed.soundOn !== false,
     };
   } catch {
     return { pomoMinutes: 25, soundOn: true };
+  }
+}
+
+function loadCustomTasks(): string[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_TASKS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is string => typeof item === 'string')
+      .map(item => item.trim().slice(0, 200))
+      .filter(Boolean);
+  } catch {
+    return [];
   }
 }
 
@@ -171,11 +207,21 @@ export function Focus({ userId }: { userId: string }) {
   const [pomoMinutes, setPomoMinutes] = useState(initialSettings.pomoMinutes);
   const [soundOn, setSoundOn] = useState(initialSettings.soundOn);
   const [timer, setTimer] = useState<SavedTimer>(() => loadSavedTimer(initialSettings.pomoMinutes));
+  const [customTasks, setCustomTasks] = useState<string[]>(() => loadCustomTasks());
   const [tick, setTick] = useState(() => Date.now());
   const [today, setToday] = useState(() => dhakaDate());
 
   const [entries, setEntries] = useState<FocusEntry[]>([]);
-  const [todayTasks, setTodayTasks] = useState<TodayTask[]>([]);
+  const [dailyOptions, setDailyOptions] = useState<TaskOption[]>([]);
+  const [learningOptions, setLearningOptions] = useState<TaskOption[]>(() =>
+    learningRoadmap.map(week => ({
+      id: `learning-week-${week.number}`,
+      title: `Week ${String(week.number).padStart(2, '0')}: ${week.title}`,
+      category: 'learning' as const,
+      color: CATEGORY_COLORS.learning,
+      meta: `Week ${week.number}`,
+    })),
+  );
   const [sessionTypeSupported, setSessionTypeSupported] = useState(true);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -184,6 +230,7 @@ export function Focus({ userId }: { userId: string }) {
   const [formError, setFormError] = useState('');
 
   const [editor, setEditor] = useState<{ mode: 'manual'; entry?: FocusEntry } | { mode: 'settings' } | { mode: 'label' } | null>(null);
+  const [draftTitle, setDraftTitle] = useState('');
   const [deleting, setDeleting] = useState<FocusEntry | null>(null);
 
   const loadSeq = useRef(0);
@@ -197,6 +244,14 @@ export function Focus({ userId }: { userId: string }) {
       // Ignore storage quota errors.
     }
   }, [pomoMinutes, soundOn]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CUSTOM_TASKS_KEY, JSON.stringify(customTasks));
+    } catch {
+      // Ignore storage quota errors.
+    }
+  }, [customTasks]);
 
   useEffect(() => {
     try {
@@ -225,7 +280,7 @@ export function Focus({ userId }: { userId: string }) {
     setLoading(true);
     setError('');
     try {
-      const [focusRes, taskRes] = await Promise.all([
+      const [focusRes, taskRes, templateRes, learningRes] = await Promise.all([
         supabase
           .from('focus_logs')
           .select('id, entry_date, title, minutes, created_at, session_type')
@@ -236,12 +291,19 @@ export function Focus({ userId }: { userId: string }) {
           .limit(500),
         supabase
           .from('task_items')
-          .select('title, color')
+          .select('id, title, color, completed_at')
           .eq('user_id', userId)
           .eq('task_date', today)
-          .is('completed_at', null)
           .order('created_at')
-          .limit(12),
+          .limit(25),
+        supabase
+          .from('task_templates')
+          .select('id, title, color')
+          .eq('user_id', userId)
+          .is('archived_from', null)
+          .order('created_at')
+          .limit(25),
+        supabase.rpc('learning_state'),
       ]);
       let focusData = focusRes.data;
       if (focusRes.error && isSessionTypeMissing(focusRes.error)) {
@@ -266,13 +328,76 @@ export function Focus({ userId }: { userId: string }) {
       }
       if (seq !== loadSeq.current) return;
       setEntries((focusData ?? []) as FocusEntry[]);
+
+      const dailyMap = new Map<string, TaskOption>();
       if (!taskRes.error && Array.isArray(taskRes.data)) {
-        const tasksByTitle = new Map<string, TodayTask>();
-        for (const row of taskRes.data) {
-          const title = String(row.title);
-          if (title && !tasksByTitle.has(title)) tasksByTitle.set(title, { title, color: row.color });
+        const sorted = [...taskRes.data].sort((a, b) => Number(!!a.completed_at) - Number(!!b.completed_at));
+        for (const row of sorted) {
+          const title = String(row.title ?? '').trim();
+          const key = title.toLowerCase();
+          if (title && !dailyMap.has(key)) {
+            dailyMap.set(key, {
+              id: `daily-item-${row.id ?? key}`,
+              title,
+              category: 'daily',
+              color: typeof row.color === 'string' && row.color ? row.color : CATEGORY_COLORS.daily,
+              meta: row.completed_at ? 'Today · Done' : 'Today',
+            });
+          }
         }
-        setTodayTasks(Array.from(tasksByTitle.values()));
+      }
+      if (!templateRes.error && Array.isArray(templateRes.data)) {
+        for (const row of templateRes.data) {
+          const title = String(row.title ?? '').trim();
+          const key = title.toLowerCase();
+          if (title && !dailyMap.has(key)) {
+            dailyMap.set(key, {
+              id: `daily-target-${row.id ?? key}`,
+              title,
+              category: 'daily',
+              color: typeof row.color === 'string' && row.color ? row.color : CATEGORY_COLORS.daily,
+              meta: 'Target',
+            });
+          }
+        }
+      }
+      setDailyOptions(Array.from(dailyMap.values()));
+
+      if (!learningRes.error && learningRes.data && typeof learningRes.data === 'object') {
+        const state = learningRes.data as { weeks?: LearningWeek[]; projects?: LearningProject[] };
+        const nextLearning: TaskOption[] = [];
+        const weeks = Array.isArray(state.weeks) ? state.weeks : [];
+        const projects = Array.isArray(state.projects) ? state.projects : [];
+        const activeWeek = weeks.find(w => w.unlocked && w.done < w.total);
+        if (activeWeek) {
+          nextLearning.push({
+            id: `learning-active-${activeWeek.number}`,
+            title: `Week ${String(activeWeek.number).padStart(2, '0')}: ${activeWeek.title}`,
+            category: 'learning',
+            color: CATEGORY_COLORS.learning,
+            meta: 'Active week',
+          });
+        }
+        for (const project of projects) {
+          nextLearning.push({
+            id: `learning-project-${project.id}`,
+            title: project.title,
+            category: 'learning',
+            color: CATEGORY_COLORS.learning,
+            meta: project.unlocked ? 'AI Project' : 'Project · Locked',
+          });
+        }
+        for (const week of weeks) {
+          if (activeWeek && week.number === activeWeek.number) continue;
+          nextLearning.push({
+            id: `learning-week-${week.number}`,
+            title: `Week ${String(week.number).padStart(2, '0')}: ${week.title}`,
+            category: 'learning',
+            color: CATEGORY_COLORS.learning,
+            meta: week.done === week.total && week.total > 0 ? `W${week.number} · Done` : `Week ${week.number}`,
+          });
+        }
+        if (nextLearning.length > 0) setLearningOptions(nextLearning);
       }
     } catch (e) {
       if (seq === loadSeq.current) setError(errorMessage(e));
@@ -424,13 +549,13 @@ export function Focus({ userId }: { userId: string }) {
 
     if (editor.mode === 'settings') {
       const mins = Number(form.get('pomo_minutes'));
-      if (!Number.isInteger(mins) || mins < 1 || mins > 180) {
-        setFormError('Choose a Pomo duration between 1 and 180 minutes.');
+      if (!Number.isInteger(mins) || mins < 1 || mins > 1440) {
+        setFormError('Choose a Pomo duration between 1 and 1,440 minutes.');
         return;
       }
       setPomoMinutes(mins);
       if (timer.phase === 'idle') {
-        setTimer(prev => ({ ...prev, targetSeconds: mins * 60 }));
+        setTimer(prev => ({ ...prev, mode: 'pomo', targetSeconds: mins * 60 }));
       }
       setEditor(null);
       setNotice(`Pomo timer set to ${mins} minutes.`);
@@ -438,7 +563,7 @@ export function Focus({ userId }: { userId: string }) {
     }
 
     if (editor.mode === 'label') {
-      const nextLabel = String(form.get('focus_label') ?? '').trim().slice(0, 200);
+      const nextLabel = draftTitle.trim().slice(0, 200);
       setTimer(prev => ({
         ...prev,
         label: nextLabel,
@@ -448,7 +573,7 @@ export function Focus({ userId }: { userId: string }) {
     }
 
     // Manual add / edit focus record
-    const title = String(form.get('title') ?? '').trim();
+    const title = draftTitle.trim();
     const entry_date = String(form.get('entry_date') ?? '');
     const minutes = Number(form.get('minutes'));
     if (!title) { setFormError('Enter a focus title.'); return; }
@@ -524,6 +649,99 @@ export function Focus({ userId }: { userId: string }) {
     return Array.from(map.entries());
   }, [entries]);
 
+  const exerciseOptions = useMemo<TaskOption[]>(() => {
+    const todayDow = weekday(today);
+    const todayRoutine = exercisePlan.routines.find(r => r.day === todayDow);
+    const options: TaskOption[] = [];
+    if (todayRoutine) {
+      options.push({
+        id: `exercise-today-${todayRoutine.day}`,
+        title: `Exercise: ${todayRoutine.title}`,
+        category: 'exercise',
+        color: CATEGORY_COLORS.exercise,
+        meta: "Today's workout",
+      });
+    }
+    for (const routine of exercisePlan.routines) {
+      if (routine.day === todayDow || routine.title === 'Full rest') continue;
+      options.push({
+        id: `exercise-routine-${routine.day}`,
+        title: `Exercise: ${routine.title}`,
+        category: 'exercise',
+        color: CATEGORY_COLORS.exercise,
+        meta: DAY_NAMES[routine.day],
+      });
+    }
+    return options;
+  }, [today]);
+
+  const allTaskOptions = useMemo<TaskOption[]>(() => {
+    const knownTitles = new Set<string>();
+    const combined: TaskOption[] = [];
+
+    for (const option of [...dailyOptions, ...learningOptions, ...exerciseOptions]) {
+      knownTitles.add(option.title.toLowerCase());
+      combined.push(option);
+    }
+
+    for (const title of customTasks) {
+      const clean = title.trim();
+      if (!clean) continue;
+      knownTitles.add(clean.toLowerCase());
+      combined.push({
+        id: `custom-saved-${clean.toLowerCase()}`,
+        title: clean,
+        category: 'custom',
+        color: CATEGORY_COLORS.custom,
+        meta: 'Custom',
+        removable: true,
+      });
+    }
+
+    for (const entry of entries) {
+      const clean = entry.title.trim();
+      const key = clean.toLowerCase();
+      if (!clean || knownTitles.has(key) || clean === 'Pomo Focus' || clean === 'Focus Session') continue;
+      knownTitles.add(key);
+      combined.push({
+        id: `custom-recent-${key}`,
+        title: clean,
+        category: 'custom',
+        color: CATEGORY_COLORS.custom,
+        meta: 'Recent',
+      });
+    }
+
+    return combined;
+  }, [dailyOptions, learningOptions, exerciseOptions, customTasks, entries]);
+
+  function openLabelModal() {
+    setFormError('');
+    setDraftTitle(timer.label);
+    setEditor({ mode: 'label' });
+  }
+
+  function openManualModal(entry?: FocusEntry) {
+    setFormError('');
+    setDraftTitle(entry?.title ?? timer.label);
+    setEditor({ mode: 'manual', entry });
+  }
+
+  function saveCustomTask(rawTitle: string) {
+    const clean = rawTitle.trim().slice(0, 200);
+    if (!clean) return;
+    setCustomTasks(prev => {
+      if (prev.some(item => item.toLowerCase() === clean.toLowerCase())) return prev;
+      return [clean, ...prev];
+    });
+  }
+
+  function removeCustomTask(title: string) {
+    setCustomTasks(prev => prev.filter(item => item.toLowerCase() !== title.toLowerCase()));
+  }
+
+  const isPresetMinute = PRESET_MINUTES.includes(pomoMinutes as (typeof PRESET_MINUTES)[number]);
+  const canEditTimerClock = timer.mode === 'pomo' && timer.phase === 'idle';
   const radius = 120;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - progress);
@@ -568,7 +786,7 @@ export function Focus({ userId }: { userId: string }) {
                 className="icon-button"
                 aria-label="Add manual focus record"
                 disabled={saving}
-                onClick={() => { setFormError(''); setEditor({ mode: 'manual' }); }}
+                onClick={() => openManualModal()}
               >
                 <Plus size={18}/>
               </button>
@@ -597,7 +815,7 @@ export function Focus({ userId }: { userId: string }) {
               type="button"
               className="focus-target-trigger"
               disabled={timer.phase !== 'idle'}
-              onClick={() => { setFormError(''); setEditor({ mode: 'label' }); }}
+              onClick={openLabelModal}
             >
               <span>{timer.label.trim() || 'Focus'}</span>
               <ChevronRight size={15}/>
@@ -617,13 +835,29 @@ export function Focus({ userId }: { userId: string }) {
                 />
               </svg>
               <div className="focus-clock-readout">
-                <span className="focus-clock-digits" aria-live="off">{formatClock(displayedSeconds)}</span>
-                {timer.phase !== 'idle' && (
-                  <small className="focus-clock-state">
-                    {timer.phase === 'running'
-                      ? (timer.mode === 'pomo' ? 'Focusing…' : 'Recording…')
-                      : 'Paused'}
-                  </small>
+                {canEditTimerClock ? (
+                  <button
+                    type="button"
+                    className="focus-clock-edit-btn"
+                    aria-label="Edit Pomo timer duration"
+                    onClick={() => { setFormError(''); setEditor({ mode: 'settings' }); }}
+                  >
+                    <span className="focus-clock-digits" aria-live="off">{formatClock(displayedSeconds)}</span>
+                    <span className="focus-clock-edit-hint">
+                      <Pencil size={11}/> Edit timer
+                    </span>
+                  </button>
+                ) : (
+                  <>
+                    <span className="focus-clock-digits" aria-live="off">{formatClock(displayedSeconds)}</span>
+                    {timer.phase !== 'idle' && (
+                      <small className="focus-clock-state">
+                        {timer.phase === 'running'
+                          ? (timer.mode === 'pomo' ? 'Focusing…' : 'Recording…')
+                          : 'Paused'}
+                      </small>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -665,8 +899,8 @@ export function Focus({ userId }: { userId: string }) {
             </div>
 
             {timer.mode === 'pomo' && timer.phase === 'idle' && (
-              <div className="focus-presets" aria-label="Quick Pomo durations">
-                {[15, 25, 45, 60].map(mins => (
+              <div className="focus-presets" aria-label="Pomo durations">
+                {PRESET_MINUTES.map(mins => (
                   <button
                     key={mins}
                     type="button"
@@ -676,6 +910,15 @@ export function Focus({ userId }: { userId: string }) {
                     {mins}m
                   </button>
                 ))}
+                <button
+                  type="button"
+                  className={!isPresetMinute ? 'focus-preset active' : 'focus-preset'}
+                  aria-label="Set custom Pomo duration"
+                  onClick={() => { setFormError(''); setEditor({ mode: 'settings' }); }}
+                >
+                  <Pencil size={11}/>
+                  {!isPresetMinute ? `${pomoMinutes}m` : 'Custom'}
+                </button>
               </div>
             )}
           </div>
@@ -723,7 +966,7 @@ export function Focus({ userId }: { userId: string }) {
                 className="icon-button"
                 aria-label="Log focus session"
                 disabled={saving}
-                onClick={() => { setFormError(''); setEditor({ mode: 'manual' }); }}
+                onClick={() => openManualModal()}
               >
                 <Plus size={18}/>
               </button>
@@ -762,7 +1005,7 @@ export function Focus({ userId }: { userId: string }) {
                                     className="icon-button focus-row-action"
                                     aria-label={`Edit ${entry.title}`}
                                     disabled={saving}
-                                    onClick={() => { setFormError(''); setEditor({ mode: 'manual', entry }); }}
+                                    onClick={() => openManualModal(entry)}
                                   >
                                     <Pencil size={13}/>
                                   </button>
@@ -804,10 +1047,19 @@ export function Focus({ userId }: { userId: string }) {
                   required
                   maxLength={200}
                   autoFocus
-                  defaultValue={editor.entry?.title ?? timer.label}
-                  placeholder="e.g. Clear inbox or Python practice"
+                  value={draftTitle}
+                  onChange={e => setDraftTitle(e.currentTarget.value)}
+                  placeholder="e.g. Daily task, AI automation, Exercise, or custom task"
                 />
               </label>
+              <FocusTaskPicker
+                options={allTaskOptions}
+                selectedTitle={draftTitle}
+                customTasks={customTasks}
+                onSelect={title => setDraftTitle(title)}
+                onSaveCustom={saveCustomTask}
+                onRemoveCustom={removeCustomTask}
+              />
               <label>
                 Date
                 <input
@@ -843,7 +1095,7 @@ export function Focus({ userId }: { userId: string }) {
       )}
 
       {editor?.mode === 'settings' && (
-        <Modal title="Pomo timer settings" onClose={() => setEditor(null)}>
+        <Modal title="Edit Pomo timer" onClose={() => setEditor(null)}>
           <form onSubmit={saveModal}>
             <fieldset className="dashboard-fieldset">
               <label>
@@ -852,18 +1104,22 @@ export function Focus({ userId }: { userId: string }) {
                   name="pomo_minutes"
                   type="number"
                   min={1}
-                  max={180}
+                  max={1440}
                   step={1}
                   required
                   autoFocus
                   defaultValue={pomoMinutes}
                 />
               </label>
-              <p className="field-hint">Applies to your next Pomo session. Active timers continue uninterrupted.</p>
+              <p className="field-hint">
+                {timer.phase === 'idle'
+                  ? 'Enter any duration from 1 to 1,440 minutes. Applies immediately to your timer.'
+                  : 'Enter any duration from 1 to 1,440 minutes. Applies to your next Pomo session.'}
+              </p>
               {formError && <p className="message error" role="alert">{formError}</p>}
               <div className="modal-actions">
                 <button type="button" className="quiet-button" onClick={() => setEditor(null)}>Cancel</button>
-                <button className="compact-primary">Save settings</button>
+                <button className="compact-primary">Save timer</button>
               </div>
             </fieldset>
           </form>
@@ -875,36 +1131,27 @@ export function Focus({ userId }: { userId: string }) {
           <form onSubmit={saveModal}>
             <fieldset className="dashboard-fieldset">
               <label>
-                Focus label
+                Focus label (or type any custom task)
                 <input
                   name="focus_label"
                   maxLength={200}
                   autoFocus
-                  defaultValue={timer.label}
-                  placeholder="e.g. Deep work, Reading, Study"
+                  value={draftTitle}
+                  onChange={e => setDraftTitle(e.currentTarget.value)}
+                  placeholder="e.g. Daily task, AI automation, Exercise, or custom task"
                 />
               </label>
-              {todayTasks.length > 0 && (
-                <div className="focus-task-picks">
-                  <span>Or pick from today&apos;s tasks</span>
-                  <div>
-                    {todayTasks.map(task => (
-                      <button
-                        key={task.title}
-                        type="button"
-                        className="quiet-button"
-                        onClick={() => {
-                          setTimer(prev => ({ ...prev, label: task.title }));
-                          setEditor(null);
-                        }}
-                      >
-                        <span className="focus-task-color" style={{ backgroundColor: task.color }} aria-hidden="true"/>
-                        {task.title}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <FocusTaskPicker
+                options={allTaskOptions}
+                selectedTitle={draftTitle}
+                customTasks={customTasks}
+                onSelect={title => {
+                  setTimer(prev => ({ ...prev, label: title }));
+                  setEditor(null);
+                }}
+                onSaveCustom={saveCustomTask}
+                onRemoveCustom={removeCustomTask}
+              />
               <div className="modal-actions">
                 <button type="button" className="quiet-button" onClick={() => setEditor(null)}>Cancel</button>
                 <button className="compact-primary">Set focus</button>
@@ -926,6 +1173,117 @@ export function Focus({ userId }: { userId: string }) {
           </div>
         </Modal>
       )}
+    </div>
+  );
+}
+
+const PICKER_TABS: { value: 'all' | TaskCategory; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'daily', label: 'Daily' },
+  { value: 'learning', label: 'AI & Automation' },
+  { value: 'exercise', label: 'Exercise' },
+  { value: 'custom', label: 'Custom' },
+];
+
+function FocusTaskPicker({
+  options,
+  selectedTitle,
+  customTasks,
+  onSelect,
+  onSaveCustom,
+  onRemoveCustom,
+}: {
+  options: TaskOption[];
+  selectedTitle: string;
+  customTasks: string[];
+  onSelect: (title: string) => void;
+  onSaveCustom: (title: string) => void;
+  onRemoveCustom: (title: string) => void;
+}) {
+  const [category, setCategory] = useState<'all' | TaskCategory>('all');
+  const [query, setQuery] = useState('');
+  const trimmedDraft = selectedTitle.trim();
+  const canSaveCustom = trimmedDraft.length > 0
+    && !customTasks.some(item => item.toLowerCase() === trimmedDraft.toLowerCase());
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return options.filter(item => {
+      if (category !== 'all' && item.category !== category) return false;
+      if (!q) return true;
+      return item.title.toLowerCase().includes(q) || (item.meta ?? '').toLowerCase().includes(q);
+    });
+  }, [options, category, query]);
+
+  return (
+    <div className="focus-picker">
+      {canSaveCustom && (
+        <button
+          type="button"
+          className="quiet-button focus-custom-save"
+          onClick={() => onSaveCustom(trimmedDraft)}
+        >
+          <Plus size={13}/> Save &ldquo;{trimmedDraft}&rdquo; to Custom tasks
+        </button>
+      )}
+      <div className="focus-picker-header">
+        <span>Or select a task</span>
+      </div>
+      <div className="focus-picker-tabs" role="tablist" aria-label="Task categories">
+        {PICKER_TABS.map(tab => (
+          <button
+            key={tab.value}
+            type="button"
+            role="tab"
+            aria-selected={category === tab.value}
+            onClick={() => setCategory(tab.value)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      <input
+        type="search"
+        className="focus-picker-search"
+        aria-label="Filter tasks"
+        placeholder="Filter tasks…"
+        value={query}
+        onChange={e => setQuery(e.currentTarget.value)}
+      />
+      <div className="focus-picker-list">
+        {filtered.length > 0 ? filtered.map(option => {
+          const isSelected = trimmedDraft.toLowerCase() === option.title.toLowerCase();
+          return (
+            <div className="focus-picker-item" key={option.id}>
+              <button
+                type="button"
+                className={isSelected ? 'focus-picker-option active' : 'focus-picker-option'}
+                onClick={() => onSelect(option.title)}
+              >
+                <span className="focus-task-color" style={{ backgroundColor: option.color }} aria-hidden="true"/>
+                <span className="focus-picker-title">{option.title}</span>
+                {option.meta && <span className="focus-picker-meta">{option.meta}</span>}
+              </button>
+              {option.removable && (
+                <button
+                  type="button"
+                  className="icon-button focus-picker-remove"
+                  aria-label={`Remove custom task ${option.title}`}
+                  onClick={() => onRemoveCustom(option.title)}
+                >
+                  <X size={13}/>
+                </button>
+              )}
+            </div>
+          );
+        }) : (
+          <p className="field-hint focus-picker-empty">
+            {category === 'custom'
+              ? 'No saved custom tasks yet. Type any task above and save it, or set it directly.'
+              : 'No matching tasks found. Type any custom task above.'}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

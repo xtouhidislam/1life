@@ -728,6 +728,18 @@
   color: var(--ink);
 }
 
+:root[data-theme="dark"] .focus-clock-edit-btn:hover {
+  background: var(--surface-soft);
+}
+
+:root[data-theme="dark"] .focus-clock-edit-hint {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .focus-clock-edit-btn:hover .focus-clock-edit-hint {
+  color: #8ab0ff;
+}
+
 :root[data-theme="dark"] .focus-clock-state {
   color: #8ab0ff;
 }
@@ -782,8 +794,36 @@
 :root[data-theme="dark"] .focus-day-group h3,
 :root[data-theme="dark"] .focus-record-meta,
 :root[data-theme="dark"] .focus-record-right strong,
-:root[data-theme="dark"] .focus-task-picks > span {
+:root[data-theme="dark"] .focus-picker-header > span,
+:root[data-theme="dark"] .focus-picker-meta {
   color: var(--muted);
+}
+
+:root[data-theme="dark"] .focus-picker-tabs button {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .focus-picker-tabs button:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .focus-picker-tabs button[aria-selected="true"] {
+  background: rgba(91, 134, 247, 0.2);
+  color: #8ab0ff;
+}
+
+:root[data-theme="dark"] .focus-picker-option {
+  background: var(--surface-soft);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .focus-picker-option:hover,
+:root[data-theme="dark"] .focus-picker-option.active {
+  background: rgba(91, 134, 247, 0.2);
+  border-color: #6692ff;
 }
 
 :root[data-theme="dark"] .focus-kpi-card strong small {
