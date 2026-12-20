@@ -9,6 +9,7 @@ import {
   ChevronUp,
   Circle,
   Dumbbell,
+  Home,
   LayoutDashboard,
   ListTodo,
   LogOut,
@@ -321,6 +322,7 @@ function App() {
         >
           {mobileNavOpen ? <X size={20}/> : <Menu size={20}/>}
         </button>
+        {section === 0 && <div className="overview-breadcrumb" aria-label="Breadcrumb"><Home size={16}/><ChevronUp size={13}/><strong>Overview</strong></div>}
         <div className="top-search-wrap">
           <Search size={16} className="top-search-icon" aria-hidden="true"/>
           <input
@@ -361,11 +363,11 @@ function App() {
         </div>
       </header>
       <div className="page-content">
-        <span className="greeting-eyebrow">👋 Hey {displayName}!</span>
+        {section !== 0 && <span className="greeting-eyebrow">👋 Hey {displayName}!</span>}
         <div className="page-title">
           <div>
-            <h1>{section === 0 ? 'A fresh beginning.' : selected.name}</h1>
-            <p>{selected.description}</p>
+            <h1>{section === 0 ? `${today.getHours() < 12 ? 'Good morning' : today.getHours() < 18 ? 'Good afternoon' : 'Good evening'}, ${displayName}.` : selected.name}</h1>
+            {section !== 0 && <p>{selected.description}</p>}
           </div>
           <div className="period-chip">
             <span className="date">{formattedDate}</span>
