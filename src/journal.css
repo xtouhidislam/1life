@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:wght@400;500;600&family=Kalam:wght@300;400&family=Patrick+Hand&display=swap');
 
-.journal-shell{width:100%;margin-top:-12px}
+.journal-shell{width:100%;margin-top:-4px;--journal-paper:#fffdf6;--journal-paper-grid:#d8cba52b;--journal-ink:#38382f;--journal-soft-ink:#686958;--journal-faint:#95917f;--journal-line:#777364;--journal-box:#fffef9;--journal-box-line:#858171;--journal-input:#4b4d43;--journal-placeholder:#9b9887}
 .journal-toolbar{height:42px;display:flex;justify-content:flex-end;align-items:center;gap:12px}
 .journal-add{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:6px;background:#eef1e6;color:#667258;font-size:11px;font-weight:600;border:1px solid #dde3d2}
 .save-status{min-width:64px;display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:10px;color:#78866f}.save-status.saved{color:#66845b}.save-status.error{color:#a44d3d}
@@ -15,6 +15,196 @@
 .journal-list{padding-top:5px}.journal-list-row{display:grid;grid-template-columns:19px 1fr 18px;align-items:center;min-height:25px}.list-marker{font-family:Patrick Hand,cursive;font-size:15px}.journal-list-row input{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;font-family:Patrick Hand,cursive;font-size:14px;color:#44473f}.journal-list-row input:focus{border-bottom-color:#d7d2be;outline:0}.remove-list-item{opacity:0;border:0;background:transparent;color:#9a8f7b}.journal-list-row:hover .remove-list-item{opacity:1}.list-check{width:14px;height:14px;border:1px solid #777464;border-radius:2px;background:transparent;display:grid;place-items:center;padding:0}.list-check.done{background:#718268;color:white}.add-list-item{display:flex;align-items:center;gap:4px;margin-top:4px;border:0;background:transparent;color:#9b967f;font-family:Patrick Hand,cursive;font-size:12px}.mood-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:7px}.mood-picker button{border:0;background:transparent;color:#77725f;font-family:Patrick Hand,cursive}.mood-picker button span{display:grid;place-items:center;width:28px;height:28px;margin:auto;border:1px solid transparent;border-radius:50%;font-size:18px}.mood-picker button.active span{border-color:#7f9673;background:#edf1e4}.mood-picker small{display:block;font-size:9px}.journal-loading{padding:50px;text-align:center;color:#928c79;font-family:Patrick Hand,cursive}
 
 body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
+@media (min-width:821px) {
+  :root .page-content:has(.journal-shell) {
+    padding-top: 18px;
+  }
+  :root .page-content:has(.journal-shell) .page-title {
+    margin-bottom: 14px;
+  }
+}
+
+:root .journal-shell {
+  padding-bottom: 2px;
+}
+
+:root .journal-toolbar {
+  height: 40px;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+:root .open-journal {
+  background: var(--journal-paper);
+  border-color: var(--journal-line);
+  box-shadow: 0 16px 42px rgba(67, 57, 30, 0.14), 0 2px 7px rgba(94, 84, 50, 0.14);
+}
+
+:root .journal-page {
+  background-color: var(--journal-paper);
+  background-image: linear-gradient(90deg, var(--journal-paper-grid) 1px, transparent 1px),
+    linear-gradient(var(--journal-paper-grid) 1px, transparent 1px);
+  color: var(--journal-ink);
+}
+
+:root .calendar-heading h2,
+:root .daily-heading h2,
+:root .calendar-doodle b {
+  color: var(--journal-ink);
+}
+
+:root .calendar-heading button,
+:root .today-button,
+:root .daily-heading span,
+:root .daily-heading h2,
+:root .weekday,
+:root .calendar-day,
+:root .calendar-doodle,
+:root .completion-chip,
+:root .journal-loading {
+  color: var(--journal-soft-ink);
+}
+
+:root .weekday,
+:root .calendar-grid,
+:root .calendar-day,
+:root .daily-heading,
+:root .calendar-page {
+  border-color: var(--journal-line);
+}
+
+:root .calendar-day {
+  background: var(--journal-paper);
+  color: var(--journal-input);
+}
+
+:root .calendar-day.outside {
+  background: color-mix(in srgb, var(--journal-paper) 86%, var(--journal-soft-ink));
+  color: var(--journal-faint);
+}
+
+:root .calendar-day:hover {
+  background: color-mix(in srgb, var(--journal-paper) 88%, #b7c49c);
+}
+
+:root .today-button {
+  color: var(--journal-soft-ink);
+  margin: 6px 2px 16px auto;
+  padding: 4px 2px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--journal-line);
+  background: transparent;
+}
+
+:root .journal-box {
+  background: var(--journal-box);
+  border-color: var(--journal-box-line);
+  color: var(--journal-input);
+  padding: 12px 13px;
+}
+
+:root .box-title,
+:root .box-title-input {
+  color: var(--journal-ink);
+}
+
+:root .box-title-input,
+:root .journal-list-row input {
+  border-bottom-color: var(--journal-line);
+  color: var(--journal-input);
+  background: transparent;
+}
+
+:root .journal-box textarea {
+  color: var(--journal-input);
+  background: transparent;
+  -webkit-text-fill-color: var(--journal-input);
+  opacity: 1;
+  padding: 8px 3px 4px;
+  caret-color: var(--journal-ink);
+}
+
+:root .journal-box textarea::placeholder {
+  color: var(--journal-placeholder);
+  -webkit-text-fill-color: var(--journal-placeholder);
+  opacity: 1;
+}
+
+:root .journal-list-row input {
+  color: var(--journal-input);
+  -webkit-text-fill-color: var(--journal-input);
+}
+
+:root .list-marker,
+:root .mood-picker button,
+:root .add-list-item,
+:root .remove-list-item,
+:root .box-controls button {
+  color: var(--journal-soft-ink);
+}
+
+:root .list-check {
+  border-color: var(--journal-box-line);
+  background: transparent;
+  color: #ffffff;
+}
+
+:root .list-check.done {
+  background: #718268;
+  border-color: #718268;
+}
+
+:root .completion-chip {
+  background: color-mix(in srgb, var(--journal-paper) 82%, #dfe8cd);
+  border-color: var(--journal-line);
+}
+
+:root .box-editor {
+  background: var(--journal-box);
+  border-color: var(--journal-line);
+  color: var(--journal-input);
+}
+
+:root .box-editor input,
+:root .box-editor select {
+  background: var(--journal-paper);
+  border-color: var(--journal-line);
+  color: var(--journal-input);
+}
+
+:root[data-theme="dark"] .journal-shell {
+  --journal-paper: #282724;
+  --journal-paper-grid: #d8cba518;
+  --journal-ink: #f1eee3;
+  --journal-soft-ink: #d1cdbc;
+  --journal-faint: #a09d91;
+  --journal-line: #777363;
+  --journal-box: #302f2b;
+  --journal-box-line: #858174;
+  --journal-input: #f3efdf;
+  --journal-placeholder: #aaa695;
+}
+
+:root[data-theme="dark"] .open-journal {
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.38), 0 2px 7px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme="dark"] .journal-box textarea,
+:root[data-theme="dark"] .journal-list-row input,
+:root[data-theme="dark"] .box-title-input {
+  color: var(--journal-input);
+  -webkit-text-fill-color: var(--journal-input);
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .journal-box textarea::placeholder {
+  color: var(--journal-placeholder);
+  -webkit-text-fill-color: var(--journal-placeholder);
+}
+
+:root[data-theme="dark"] .calendar-day.selected>span {
+  border-color: #b0c69a;
+}
 @media(max-width:1100px){.open-journal{grid-template-columns:minmax(320px,.85fr) minmax(380px,1.15fr)}.journal-page{padding:28px 24px}.calendar-heading h2{font-size:36px}.journal-boxes{gap:8px}}
 @media(max-width:820px){.open-journal{grid-template-columns:1fr}.calendar-page{border-right:0;border-bottom:1px solid #cfc5a8}.calendar-doodle{display:none}.journal-page{min-height:auto}.calendar-grid{max-width:520px;margin:auto}.today-button{max-width:520px}.journal-boxes{grid-template-columns:repeat(2,minmax(0,1fr))}.box-editor{position:relative;right:auto;width:100%;margin:0 0 8px}}
 @media(max-width:520px){.journal-shell{margin-top:-4px}.journal-toolbar{justify-content:space-between}.open-journal{border-radius:4px}.journal-page{padding:23px 14px}.calendar-heading h2{font-size:34px}.calendar-page{min-height:430px}.calendar-day{font-size:12px}.daily-heading h2{font-size:29px}.journal-boxes{grid-template-columns:1fr}.journal-box.size-wide,.journal-box.size-full{grid-column:auto}.box-editor{grid-template-columns:1fr 1fr}.box-editor input{grid-column:1/-1}.box-editor .journal-add{width:70px}}
