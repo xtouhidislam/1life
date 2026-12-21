@@ -26,11 +26,11 @@ body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
     box-shadow: none;
   }
   :root .mood-picker button.active {
-    width: 58px;
-    height: 58px;
-    margin: -6px auto -2px;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto;
     padding: 4px 4px 3px;
-    border: 1.5px solid #e05a5a;
+    border: 1.5px solid #79a78c;
     border-radius: 50%;
     background: transparent;
     box-shadow: none;
@@ -331,14 +331,22 @@ body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
 @media(max-width:520px){.journal-shell{margin-top:-4px}.journal-toolbar{justify-content:space-between}.open-journal{border-radius:4px}.journal-page{padding:23px 14px}.calendar-heading h2{font-size:34px}.calendar-page{min-height:430px}.calendar-day{font-size:12px}.daily-heading h2{font-size:29px}.journal-boxes{grid-template-columns:1fr}.journal-box.size-wide,.journal-box.size-full{grid-column:auto}.box-editor{grid-template-columns:1fr 1fr}.box-editor input{grid-column:1/-1}.box-editor .journal-add{width:70px}}
 
 :root .mood-picker button.active {
-  width: 58px;
-  height: 58px;
-  margin: -6px auto -2px;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto;
   padding: 4px;
-  border: 1.5px solid #e05a5a;
+  border: 1.5px solid #79a78c;
   border-radius: 50%;
   background: transparent;
   box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  transform: none;
+  position: relative;
+  z-index: 1;
 }
 
 :root .mood-picker button.active span {
@@ -347,6 +355,21 @@ body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
   border: 0;
   background: transparent;
   box-shadow: none;
+  margin: 0;
+  line-height: 24px;
+}
+
+:root .mood-picker button.active small {
+  line-height: 12px;
+  margin: 0;
+}
+
+:root[data-theme="dark"] .mood-picker button.active {
+  border-color: #a9c59a;
+}
+
+:root[data-theme="light"] .mood-picker button.active {
+  border-color: #718268;
 }
 
 @media(min-width:821px){
