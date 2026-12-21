@@ -133,7 +133,16 @@ export function Journal({ userId }: { userId: string }) {
       dirtyRef.current.delete(`${key}:${boxId}`);
       setSaveState('saved');
     } catch {
-      setSaveState('error');
+      const current = readLocalEntries(userId, key);
+      current[boxId] = content;
+      try {
+        localStorage.setItem(localKey(userId, `entry-${key}`), JSON.stringify(current));
+        setEntryDates(prev => new Set(prev).add(key));
+        dirtyRef.current.delete(`${key}:${boxId}`);
+        setSaveState('saved');
+      } catch {
+        setSaveState('error');
+      }
     }
   }
 
@@ -151,16 +160,27 @@ export function Journal({ userId }: { userId: string }) {
       if (supabase) {
         for (const box of nextBoxes) {
           const payload = { user_id: userId, title: box.title, box_type: box.box_type, position: box.position, size: box.size, settings: box.settings };
-          const { error } = box.id.startsWith('local-')
-            ? await supabase.from('journal_box_configs').insert(payload).select('*').single()
-            : await supabase.from('journal_box_configs').update(payload).eq('id', box.id).eq('user_id', userId);
-          if (error) throw error;
+          if (box.id.startsWith('local-')) {
+            const { data, error } = await supabase.from('journal_box_configs').insert(payload).select('*').single();
+            if (error) throw error;
+            if (data?.id) box.id = data.id;
+          } else {
+            const { error } = await supabase.from('journal_box_configs').update(payload).eq('id', box.id).eq('user_id', userId);
+            if (error) throw error;
+          }
         }
       } else {
         localStorage.setItem(localKey(userId, 'boxes'), JSON.stringify(nextBoxes));
       }
       setSaveState('saved');
-    } catch { setSaveState('error'); }
+    } catch {
+      try {
+        localStorage.setItem(localKey(userId, 'boxes'), JSON.stringify(nextBoxes));
+        setSaveState('saved');
+      } catch {
+        setSaveState('error');
+      }
+    }
   }
 
   async function addBox(title: string, type: BoxType, size: BoxSize) {
@@ -174,8 +194,21 @@ export function Journal({ userId }: { userId: string }) {
   async function deleteBox(id: string) {
     const next = boxes.filter(box => box.id !== id).map((box, index) => ({ ...box, position: index }));
     setBoxes(next);
-    if (supabase) await supabase.from('journal_box_configs').delete().eq('id', id).eq('user_id', userId);
-    else localStorage.setItem(localKey(userId, 'boxes'), JSON.stringify(next));
+    try {
+      if (supabase) {
+        const { error } = await supabase.from('journal_box_configs').delete().eq('id', id).eq('user_id', userId);
+        if (error) throw error;
+      }
+      localStorage.setItem(localKey(userId, 'boxes'), JSON.stringify(next));
+      setSaveState('saved');
+    } catch {
+      try {
+        localStorage.setItem(localKey(userId, 'boxes'), JSON.stringify(next));
+        setSaveState('saved');
+      } catch {
+        setSaveState('error');
+      }
+    }
   }
 
   async function renameBox(id: string, title: string) {
