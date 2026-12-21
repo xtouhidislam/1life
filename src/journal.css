@@ -103,6 +103,15 @@ body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
   padding: 12px 13px;
 }
 
+:root .journal-box header {
+  min-height: 42px;
+  margin: -12px -13px 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--journal-line);
+  background: color-mix(in srgb, var(--journal-box) 82%, #d6cdb1);
+  border-radius: 3px 8px 0 0;
+}
+
 :root .box-title,
 :root .box-title-input {
   color: var(--journal-ink);
@@ -187,6 +196,28 @@ body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
 
 :root[data-theme="dark"] .open-journal {
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.38), 0 2px 7px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme="dark"] .journal-box {
+  background: #242520;
+  border-color: #777363;
+}
+
+:root[data-theme="dark"] .journal-box header {
+  background: #3a3a34;
+  border-bottom-color: #777363;
+}
+
+:root[data-theme="dark"] .journal-box textarea,
+:root[data-theme="dark"] .journal-list {
+  background: #20211d;
+  border-radius: 3px;
+}
+
+:root[data-theme="dark"] .journal-box textarea {
+  margin-top: 2px;
+  padding: 9px 10px;
+  min-height: 78px;
 }
 
 :root[data-theme="dark"] .journal-box textarea,
