@@ -21,7 +21,17 @@ body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
   }
 
   :root .mood-picker button.active span {
-    border: 1.5px solid var(--journal-soft-ink);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  :root .mood-picker button.active {
+    width: 58px;
+    height: 58px;
+    margin: -6px auto -2px;
+    padding: 4px 4px 3px;
+    border: 1.5px solid #e05a5a;
+    border-radius: 50%;
     background: transparent;
     box-shadow: none;
   }
@@ -319,6 +329,25 @@ body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
 @media(max-width:1100px){.open-journal{grid-template-columns:minmax(320px,.85fr) minmax(380px,1.15fr)}.journal-page{padding:28px 24px}.calendar-heading h2{font-size:36px}.journal-boxes{gap:12px}}
 @media(max-width:820px){.open-journal{grid-template-columns:1fr}.calendar-page{border-right:0;border-bottom:1px solid #cfc5a8}.calendar-doodle{display:none}.journal-page{min-height:auto}.calendar-grid{max-width:520px;margin:auto}.today-button{max-width:520px}.journal-boxes{grid-template-columns:repeat(2,minmax(0,1fr))}.box-editor{position:relative;right:auto;width:100%;margin:0 0 8px}}
 @media(max-width:520px){.journal-shell{margin-top:-4px}.journal-toolbar{justify-content:space-between}.open-journal{border-radius:4px}.journal-page{padding:23px 14px}.calendar-heading h2{font-size:34px}.calendar-page{min-height:430px}.calendar-day{font-size:12px}.daily-heading h2{font-size:29px}.journal-boxes{grid-template-columns:1fr}.journal-box.size-wide,.journal-box.size-full{grid-column:auto}.box-editor{grid-template-columns:1fr 1fr}.box-editor input{grid-column:1/-1}.box-editor .journal-add{width:70px}}
+
+:root .mood-picker button.active {
+  width: 58px;
+  height: 58px;
+  margin: -6px auto -2px;
+  padding: 4px;
+  border: 1.5px solid #e05a5a;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root .mood-picker button.active span {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
 
 @media(min-width:821px){
   :root .journal-box.type-text,
