@@ -319,19 +319,27 @@ body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
   :root .journal-box.type-text textarea {
     box-sizing: border-box;
   }
+  :root .journal-box.type-text {
+    padding: 0;
+  }
+  :root .journal-box.type-text header {
+    width: 100%;
+    margin: 0 0 8px;
+  }
   :root .journal-box.type-text textarea {
-    width: auto;
-    max-width: none;
-    min-height: 92px;
-    margin: 0 10px 10px;
+    width: 100%;
+    max-width: 100%;
+    min-height: 106px;
+    margin: 0;
     align-self: stretch;
     border: 0;
     border-radius: 0;
     background: transparent;
     outline: none;
+    padding: 10px 12px 12px;
   }
   :root .journal-box.size-full.type-text textarea {
-    min-height: 112px;
+    min-height: 128px;
   }
   :root[data-theme="dark"] .journal-box.type-text textarea {
     background: transparent;
