@@ -306,7 +306,7 @@ export function Journal({ userId }: { userId: string }) {
               );
             })}
           </div>
-          <div className="calendar-doodle" aria-hidden="true"><span>✦</span><b>one day at a time</b></div>
+          <div className="calendar-doodle" aria-hidden="true"><span>✦</span></div>
         </section>
 
         <section className="journal-page daily-page" aria-label="Daily journal">
