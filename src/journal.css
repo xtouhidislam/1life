@@ -325,21 +325,21 @@ body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
     min-height: 92px;
     margin: 0 10px 10px;
     align-self: stretch;
-    border: 1px solid var(--journal-box-line);
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--journal-box) 92%, #000);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
     outline: none;
   }
   :root .journal-box.size-full.type-text textarea {
     min-height: 112px;
   }
   :root[data-theme="dark"] .journal-box.type-text textarea {
-    background: #20211d;
-    border-color: #777363;
+    background: transparent;
+    border: 0;
   }
   :root .journal-box.type-text textarea:focus,
   :root .journal-box.type-text textarea:focus-visible {
-    border-color: #777363;
+    border: 0;
     outline: none;
   }
 }
