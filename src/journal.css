@@ -313,3 +313,33 @@ body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
 @media(max-width:1100px){.open-journal{grid-template-columns:minmax(320px,.85fr) minmax(380px,1.15fr)}.journal-page{padding:28px 24px}.calendar-heading h2{font-size:36px}.journal-boxes{gap:12px}}
 @media(max-width:820px){.open-journal{grid-template-columns:1fr}.calendar-page{border-right:0;border-bottom:1px solid #cfc5a8}.calendar-doodle{display:none}.journal-page{min-height:auto}.calendar-grid{max-width:520px;margin:auto}.today-button{max-width:520px}.journal-boxes{grid-template-columns:repeat(2,minmax(0,1fr))}.box-editor{position:relative;right:auto;width:100%;margin:0 0 8px}}
 @media(max-width:520px){.journal-shell{margin-top:-4px}.journal-toolbar{justify-content:space-between}.open-journal{border-radius:4px}.journal-page{padding:23px 14px}.calendar-heading h2{font-size:34px}.calendar-page{min-height:430px}.calendar-day{font-size:12px}.daily-heading h2{font-size:29px}.journal-boxes{grid-template-columns:1fr}.journal-box.size-wide,.journal-box.size-full{grid-column:auto}.box-editor{grid-template-columns:1fr 1fr}.box-editor input{grid-column:1/-1}.box-editor .journal-add{width:70px}}
+
+@media(min-width:821px){
+  :root .journal-box.type-text,
+  :root .journal-box.type-text textarea {
+    box-sizing: border-box;
+  }
+  :root .journal-box.type-text textarea {
+    width: auto;
+    max-width: none;
+    min-height: 92px;
+    margin: 0 10px 10px;
+    align-self: stretch;
+    border: 1px solid var(--journal-box-line);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--journal-box) 92%, #000);
+    outline: none;
+  }
+  :root .journal-box.size-full.type-text textarea {
+    min-height: 112px;
+  }
+  :root[data-theme="dark"] .journal-box.type-text textarea {
+    background: #20211d;
+    border-color: #777363;
+  }
+  :root .journal-box.type-text textarea:focus,
+  :root .journal-box.type-text textarea:focus-visible {
+    border-color: #777363;
+    outline: none;
+  }
+}
