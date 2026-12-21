@@ -19,6 +19,12 @@ body.dark .open-journal,.dark .open-journal{filter:sepia(.08)}
   :root .page-content:has(.journal-shell) {
     padding-top: 18px;
   }
+
+  :root .mood-picker button.active span {
+    border: 1.5px solid var(--journal-soft-ink);
+    background: transparent;
+    box-shadow: none;
+  }
   :root .page-content:has(.journal-shell) .page-title {
     margin-bottom: 14px;
   }
