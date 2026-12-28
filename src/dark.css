@@ -208,6 +208,100 @@
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.24);
 }
 
+/* ===================== OFFICE TRACKER ===================== */
+:root[data-theme="dark"] :is(.office-counter-card, .office-report-card) {
+  background: var(--card-bg);
+  border-color: var(--line);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+:root[data-theme="dark"] .office-period-tabs button,
+:root[data-theme="dark"] .office-secondary,
+:root[data-theme="dark"] .office-reset,
+:root[data-theme="dark"] .office-counter,
+:root[data-theme="dark"] .office-custom-input {
+  background: var(--surface-soft);
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .office-period-tabs button[aria-pressed="true"] {
+  background: var(--lavender-soft);
+  border-color: var(--lavender);
+  color: var(--lavender-deep);
+}
+
+:root[data-theme="dark"] .office-primary {
+  background: #4f86b5;
+  border-color: #648fb5;
+  color: #f7f9fc;
+}
+
+:root[data-theme="dark"] .office-date-field input,
+:root[data-theme="dark"] .office-custom-input input,
+:root[data-theme="dark"] .office-notes textarea {
+  background: var(--canvas);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .office-stepper button {
+  background: var(--canvas);
+  border-color: var(--line-strong);
+  color: var(--aqua-text);
+}
+
+:root[data-theme="dark"] .office-custom-input button {
+  background: var(--lavender-soft);
+  color: var(--lavender-deep);
+}
+
+:root[data-theme="dark"] .office-eyebrow {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .office-table-wrap {
+  border-color: var(--line);
+  background: var(--canvas);
+}
+
+:root[data-theme="dark"] .office-table th,
+:root[data-theme="dark"] .office-table td {
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .office-table th {
+  background: #252b40;
+  color: #d8def1;
+}
+
+:root[data-theme="dark"] .office-table th:first-child,
+:root[data-theme="dark"] .office-table td:first-child {
+  background: var(--card-bg);
+}
+
+:root[data-theme="dark"] .office-table th:first-child {
+  background: #252b40;
+  color: #d8def1;
+}
+
+:root[data-theme="dark"] .office-table tr.today-row td {
+  background: #1b2030;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .office-table tr.today-row td:first-child {
+  background: #242a3d;
+  color: var(--lavender-deep);
+}
+
+:root[data-theme="dark"] .office-total-row th,
+:root[data-theme="dark"] .office-total-row td {
+  background: #20283a;
+  color: #c7dfd2;
+}
+
 :root[data-theme="dark"] :is(.knowledge-hero, .exercise-hero, .learning-hero, .expense-hero)::after {
   background: radial-gradient(circle, rgba(184, 120, 250, 0.16), transparent 70%);
 }
