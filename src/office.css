@@ -1,0 +1,398 @@
+.office-page {
+  display: grid;
+  gap: 18px;
+}
+
+.office-toolbar,
+.office-card-heading,
+.office-report-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.office-period-tabs,
+.office-export-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.office-period-tabs button,
+.office-secondary,
+.office-primary,
+.office-reset {
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--ink-soft);
+  padding: 9px 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.office-period-tabs button[aria-pressed="true"] {
+  background: #edf3e8;
+  border-color: #cdddc3;
+  color: #557346;
+}
+
+.office-primary,
+.office-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.office-primary {
+  background: #3974a8;
+  border-color: #3974a8;
+  color: #fff;
+}
+
+.office-notice {
+  margin: 0;
+  border-radius: 10px;
+  background: #edf4ea;
+  color: #376444;
+  padding: 10px 12px;
+  font-size: 11px;
+}
+
+.office-counter-card,
+.office-report-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--canvas);
+  padding: 22px;
+}
+
+.office-card-heading h2,
+.office-report-heading h2 {
+  margin: 7px 0 0;
+  font-size: 18px;
+}
+
+.office-eyebrow {
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  font-weight: 800;
+  color: #91a08b;
+}
+
+.office-date-field {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.office-date-field input {
+  width: 145px;
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--canvas);
+  font-size: 11px;
+}
+
+.office-counter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.office-counter {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  padding: 13px;
+  min-width: 0;
+}
+
+.office-counter-title {
+  min-height: 34px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.office-counter-title button {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.office-stepper {
+  display: grid;
+  grid-template-columns: 34px 1fr 34px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.office-stepper button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--canvas);
+  color: #3974a8;
+}
+
+.office-stepper strong {
+  text-align: center;
+  font-family: Manrope, sans-serif;
+  font-size: 22px;
+}
+
+.office-custom-row {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.75fr) 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.office-custom-input {
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  color: var(--muted);
+}
+
+.office-custom-input input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 4px;
+  font-size: 11px;
+}
+
+.office-custom-input button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 8px;
+  background: #edf3e8;
+  color: #557346;
+  padding: 8px 9px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.office-notes {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.office-notes > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.office-notes textarea {
+  width: 100%;
+  min-height: 48px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--ink);
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 11px;
+}
+
+.office-report-heading {
+  margin-bottom: 14px;
+}
+
+.office-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.office-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.office-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.office-table th,
+.office-table td {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 11px 9px;
+  text-align: center;
+}
+
+.office-table th {
+  background: #f3f6ef;
+  color: #66755f;
+  font-size: 9px;
+  max-width: 160px;
+  white-space: normal;
+}
+
+.office-table th:first-child,
+.office-table td:first-child {
+  min-width: 105px;
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: var(--canvas);
+  z-index: 1;
+}
+
+.office-table th:first-child {
+  background: #f3f6ef;
+}
+
+.office-table tr.today-row td {
+  background: #f8fbf5;
+}
+
+.office-table tr.today-row td:first-child {
+  background: #eef4e7;
+  color: #557346;
+  font-weight: 800;
+}
+
+.office-note-cell {
+  min-width: 150px;
+  max-width: 240px;
+  white-space: normal;
+  text-align: left !important;
+  color: var(--ink-soft);
+}
+
+.office-total-row th,
+.office-total-row td {
+  background: #edf3ea;
+  font-weight: 800;
+  color: #4c6643;
+  border-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .office-counter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .office-custom-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .office-toolbar,
+  .office-card-heading,
+  .office-report-heading {
+    align-items: stretch;
+  }
+  .office-toolbar {
+    flex-direction: column;
+  }
+  .office-period-tabs {
+    width: 100%;
+  }
+  .office-period-tabs button {
+    flex: 1;
+  }
+  .office-export-actions {
+    width: 100%;
+  }
+  .office-export-actions button {
+    flex: 1;
+    justify-content: center;
+  }
+  .office-counter-card,
+  .office-report-card {
+    padding: 16px;
+  }
+  .office-counter-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .office-custom-input {
+    flex-wrap: wrap;
+  }
+  .office-custom-input input {
+    width: calc(100% - 30px);
+  }
+  .office-custom-input button {
+    margin-left: auto;
+  }
+  .office-reset {
+    white-space: nowrap;
+  }
+}
+
+@media print {
+  body.office-printing {
+    background: #fff;
+  }
+  body.office-printing .sidebar,
+  body.office-printing .top-bar,
+  body.office-printing .page-title,
+  body.office-printing .office-toolbar,
+  body.office-printing .office-counter-card,
+  body.office-printing footer,
+  body.office-printing .greeting-eyebrow,
+  body.office-printing .period-chip {
+    display: none !important;
+  }
+  body.office-printing .workspace {
+    margin: 0;
+  }
+  body.office-printing .page-content {
+    max-width: none;
+    padding: 20px;
+  }
+  body.office-printing .office-report-card {
+    border: 0;
+    padding: 0;
+  }
+  body.office-printing .office-table-wrap {
+    overflow: visible;
+  }
+  body.office-printing .office-table {
+    font-size: 8px;
+  }
+  body.office-printing .office-table th,
+  body.office-printing .office-table td {
+    padding: 7px 5px;
+  }
+}
