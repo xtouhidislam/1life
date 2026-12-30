@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BriefcaseBusiness, Download, FileText, Minus, Plus, RotateCcw, StickyNote } from 'lucide-react';
 import { dhakaDate } from './task-utils';
+import { supabase } from './supabase';
 import './office.css';
 
 type DayRecord = {
@@ -67,14 +68,95 @@ export function Office({ userId }: { userId: string }) {
   const [data, setData] = useState<OfficeData>(emptyData);
   const [customName, setCustomName] = useState('');
   const [notice, setNotice] = useState('');
+  const [syncStatus, setSyncStatus] = useState<'loading' | 'synced' | 'local' | 'error'>('loading');
 
   useEffect(() => {
+    let active = true;
     try {
       const saved = localStorage.getItem(storageKey(userId));
-      if (saved) setData(JSON.parse(saved) as OfficeData);
+      const localData = saved ? JSON.parse(saved) as OfficeData : emptyData();
+      if (saved) setData(localData);
     } catch {
       setData(emptyData());
     }
+
+    if (!supabase) {
+      setSyncStatus('local');
+      return;
+    }
+    const cloud = supabase;
+
+    setSyncStatus('loading');
+    cloud
+      .from('office_state')
+      .select('days,custom_tasks,updated_at')
+      .eq('user_id', userId)
+      .maybeSingle()
+      .then(async ({ data: cloudRow, error }) => {
+        if (!active) return;
+        if (error) {
+          setSyncStatus('error');
+          setNotice(error.message);
+          return;
+        }
+
+        const saved = localStorage.getItem(storageKey(userId));
+        let localData = emptyData();
+        try {
+          if (saved) localData = JSON.parse(saved) as OfficeData;
+        } catch {
+          localData = emptyData();
+        }
+
+        if (cloudRow) {
+          const cloudData: OfficeData = {
+            days: (cloudRow.days as OfficeData['days']) ?? {},
+            customTasks: (cloudRow.custom_tasks as string[]) ?? [],
+          };
+          const mergedCustomTasks = Array.from(new Set([...cloudData.customTasks, ...localData.customTasks]));
+          const mergedDays = { ...localData.days, ...cloudData.days };
+          const merged = { days: mergedDays, customTasks: mergedCustomTasks };
+          setData(merged);
+          localStorage.setItem(storageKey(userId), JSON.stringify(merged));
+          setSyncStatus('synced');
+        } else if (localData.customTasks.length || Object.keys(localData.days).length) {
+          setData(localData);
+          const { error: uploadError } = await cloud
+            .from('office_state')
+            .upsert({ user_id: userId, days: localData.days, custom_tasks: localData.customTasks }, { onConflict: 'user_id' });
+          setSyncStatus(uploadError ? 'error' : 'synced');
+          if (uploadError) setNotice(uploadError.message);
+        } else {
+          setData(emptyData());
+          setSyncStatus('synced');
+        }
+      });
+
+    const channel = cloud
+      .channel(`office-state-${userId}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'office_state',
+        filter: `user_id=eq.${userId}`,
+      }, payload => {
+        if (!active) return;
+        const row = payload.new as { days?: OfficeData['days']; custom_tasks?: string[] } | null;
+        if (!row) return;
+        const next: OfficeData = {
+          days: row.days ?? {},
+          customTasks: row.custom_tasks ?? [],
+        };
+        setData(next);
+        localStorage.setItem(storageKey(userId), JSON.stringify(next));
+        setSyncStatus('synced');
+      })
+      .subscribe();
+
+    return () => {
+      active = false;
+      void cloud.removeChannel(channel);
+    };
   }, [userId]);
 
   useEffect(() => {
@@ -88,6 +170,20 @@ export function Office({ userId }: { userId: string }) {
   function save(next: OfficeData) {
     setData(next);
     localStorage.setItem(storageKey(userId), JSON.stringify(next));
+    if (!supabase) {
+      setSyncStatus('local');
+      return;
+    }
+    setSyncStatus('synced');
+    void supabase
+      .from('office_state')
+      .upsert({ user_id: userId, days: next.days, custom_tasks: next.customTasks }, { onConflict: 'user_id' })
+      .then(({ error }) => {
+        if (error) {
+          setSyncStatus('error');
+          setNotice(error.message);
+        }
+      });
   }
 
   function updateCount(task: string, change: number) {
@@ -241,8 +337,12 @@ export function Office({ userId }: { userId: string }) {
           <button type="button" className="office-primary" onClick={exportPdf}><FileText size={15}/> Export PDF</button>
         </div>
       </div>
-
       {notice && <p className="office-notice" role="status">{notice}</p>}
+      {syncStatus !== 'loading' && (
+        <p className="office-notice" role="status">
+          {syncStatus === 'synced' ? 'Synced to cloud.' : syncStatus === 'local' ? 'Saved locally.' : 'Cloud sync failed.'}
+        </p>
+      )}
 
       <section className="office-counter-card" aria-labelledby="office-counter-heading">
         <div className="office-card-heading">

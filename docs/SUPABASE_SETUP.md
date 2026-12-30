@@ -111,3 +111,7 @@ Refresh the app and open **Task manager → My tasks** to create categories and 
 ## 16. Delete repeating targets
 
 After migrations 001–010 are installed, run `supabase/migrations/202612080011_task_template_delete.sql` once in a new SQL Editor query. This enables the **Delete** action for repeating targets. It removes the recurring target while preserving its existing daily records as standalone tasks.
+
+## 17. Office cloud sync
+
+Run `supabase/migrations/202612290001_office_sync.sql` once in a new SQL Editor query. It creates the private office state table and row-level security policy. Refresh the app and open **Office**. Existing Office data stored in the browser will be uploaded when it is opened by a signed-in account. Sign in with the same account on another device to receive that Office data.
