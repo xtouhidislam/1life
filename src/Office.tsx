@@ -357,11 +357,6 @@ export function Office({ userId }: { userId: string }) {
         </div>
       </div>
       {notice && <p className="office-notice" role="status">{notice}</p>}
-      {syncStatus !== 'loading' && (
-        <p className="office-notice" role="status">
-          {syncStatus === 'synced' ? 'Synced to cloud.' : syncStatus === 'local' ? 'Saved locally.' : 'Cloud sync failed.'}
-        </p>
-      )}
 
       <section className="office-counter-card" aria-labelledby="office-counter-heading">
         <div className="office-card-heading">
