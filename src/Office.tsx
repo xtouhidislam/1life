@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { BriefcaseBusiness, Download, FileText, Minus, Plus, RotateCcw, StickyNote, Upload } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { BriefcaseBusiness, Download, FileText, Minus, Plus, RotateCcw, StickyNote } from 'lucide-react';
 import { dhakaDate } from './task-utils';
 import { supabase } from './supabase';
 import './office.css';
@@ -69,7 +69,6 @@ export function Office({ userId }: { userId: string }) {
   const [customName, setCustomName] = useState('');
   const [notice, setNotice] = useState('');
   const [syncStatus, setSyncStatus] = useState<'loading' | 'synced' | 'local' | 'error'>('loading');
-  const importInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -185,41 +184,6 @@ export function Office({ userId }: { userId: string }) {
           setNotice(error.message);
         }
       });
-  }
-
-  function exportBackup() {
-    const backup = {
-      app: '1life',
-      feature: 'office',
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      data,
-    };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `1life-office-${dhakaDate()}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    setNotice('Office backup downloaded.');
-  }
-
-  async function importBackup(file: File) {
-    try {
-      const backup = JSON.parse(await file.text()) as {
-        feature?: string;
-        data?: OfficeData;
-      };
-      if (backup.feature !== 'office' || !backup.data?.days || !Array.isArray(backup.data.customTasks)) {
-        throw new Error('This is not a valid 1Life Office backup.');
-      }
-      save({ days: backup.data.days, customTasks: backup.data.customTasks });
-      setNotice('Office backup restored and saved to the cloud.');
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'The Office backup could not be restored.');
-    } finally {
-      if (importInput.current) importInput.current.value = '';
-    }
   }
 
   function updateCount(task: string, change: number) {
@@ -369,18 +333,6 @@ export function Office({ userId }: { userId: string }) {
           ))}
         </div>
         <div className="office-export-actions">
-          <button type="button" className="office-secondary" onClick={exportBackup}><Download size={15}/> Backup</button>
-          <button type="button" className="office-secondary" onClick={() => importInput.current?.click()}><Upload size={15}/> Restore</button>
-          <input
-            ref={importInput}
-            type="file"
-            accept=".json,application/json"
-            className="office-import-input"
-            onChange={event => {
-              const file = event.target.files?.[0];
-              if (file) void importBackup(file);
-            }}
-          />
           <button type="button" className="office-secondary" onClick={exportPng}><Download size={15}/> Export image</button>
           <button type="button" className="office-primary" onClick={exportPdf}><FileText size={15}/> Export PDF</button>
         </div>
