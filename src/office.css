@@ -44,6 +44,10 @@
   gap: 7px;
 }
 
+.office-import-input {
+  display: none;
+}
+
 .office-primary {
   background: #3974a8;
   border-color: #3974a8;
