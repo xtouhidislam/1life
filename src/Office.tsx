@@ -30,6 +30,14 @@ function emptyData(): OfficeData {
   return { days: {}, customTasks: [] };
 }
 
+function isMissingOfficeTable(error: { code?: string; message?: string } | null): boolean {
+  return !!(
+    error?.code === 'PGRST205'
+    || error?.message?.includes('Could not find the table')
+    || error?.message?.includes('relation "public.office_state" does not exist')
+  );
+}
+
 function dateAdd(date: string, amount: number) {
   const value = new Date(`${date}T12:00:00`);
   value.setDate(value.getDate() + amount);
@@ -95,6 +103,10 @@ export function Office({ userId }: { userId: string }) {
       .then(async ({ data: cloudRow, error }) => {
         if (!active) return;
         if (error) {
+          if (isMissingOfficeTable(error)) {
+            setSyncStatus('local');
+            return;
+          }
           setSyncStatus('error');
           setNotice(error.message);
           return;
@@ -125,7 +137,10 @@ export function Office({ userId }: { userId: string }) {
             .from('office_state')
             .upsert({ user_id: userId, days: localData.days, custom_tasks: localData.customTasks }, { onConflict: 'user_id' });
           setSyncStatus(uploadError ? 'error' : 'synced');
-          if (uploadError) setNotice(uploadError.message);
+          if (uploadError) {
+            if (isMissingOfficeTable(uploadError)) setSyncStatus('local');
+            else setNotice(uploadError.message);
+          }
         } else {
           setData(emptyData());
           setSyncStatus('synced');
@@ -180,6 +195,10 @@ export function Office({ userId }: { userId: string }) {
       .upsert({ user_id: userId, days: next.days, custom_tasks: next.customTasks }, { onConflict: 'user_id' })
       .then(({ error }) => {
         if (error) {
+          if (isMissingOfficeTable(error)) {
+            setSyncStatus('local');
+            return;
+          }
           setSyncStatus('error');
           setNotice(error.message);
         }
