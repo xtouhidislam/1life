@@ -248,7 +248,7 @@
 .office-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 10px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -263,7 +263,7 @@
 .office-table th {
   background: #f3f6ef;
   color: #66755f;
-  font-size: 9px;
+  font-size: 11px;
   max-width: 160px;
   white-space: normal;
 }
