@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Check, ChevronLeft, ChevronRight, Clock, Pencil, Plus, Repeat2, Trash2 } from 'lucide-react';
 import { Modal } from './Modal';
@@ -14,12 +14,43 @@ type Editor = { kind: 'task'; value?: Task } | { kind: 'target'; value?: Templat
 const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const colors = ['#66845c', '#568aa2', '#b78b4b', '#a07b92', '#7b79aa', '#c07862'];
 
+function monthStart(date: string) {
+  return `${date.slice(0, 7)}-01`;
+}
+
+function monthEnd(date: string) {
+  const value = new Date(`${monthStart(date)}T12:00:00Z`);
+  value.setUTCMonth(value.getUTCMonth() + 1, 0);
+  return value.toISOString().slice(0, 10);
+}
+
+function shiftMonth(date: string, amount: number) {
+  const value = new Date(`${monthStart(date)}T12:00:00Z`);
+  value.setUTCMonth(value.getUTCMonth() + amount, 1);
+  return value.toISOString().slice(0, 10);
+}
+
+function monthTitle(date: string) {
+  return new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(`${monthStart(date)}T12:00:00Z`));
+}
+
+function monthDates(date: string) {
+  const start = monthStart(date);
+  const end = monthEnd(date);
+  const dates: string[] = [];
+  for (let cursor = start; cursor <= end; cursor = shiftDate(cursor, 1)) dates.push(cursor);
+  return dates;
+}
+
 export function TaskManager({ userId }: { userId: string }) {
   const [today, setToday] = useState(dhakaDate());
   const [date, setDate] = useState(dhakaDate());
-  const [tab, setTab] = useState<'day' | 'targets' | 'routine'>('day');
+  const [month, setMonth] = useState(dhakaDate());
+  const [tab, setTab] = useState<'day' | 'month' | 'targets' | 'routine'>('day');
   const [filter, setFilter] = useState('all');
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [monthlyTasks, setMonthlyTasks] = useState<Task[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [routine, setRoutine] = useState<'weekday' | 'weekend'>([0, 6].includes(weekday(today)) ? 'weekend' : 'weekday');
@@ -51,7 +82,7 @@ export function TaskManager({ userId }: { userId: string }) {
   async function load() {
     if (!supabase) return;
     const sequence = ++request.current;
-    setLoading(true); setError(''); setTasks([]);
+    setLoading(true); setError(''); setTasks([]); setMonthlyTasks([]);
     try {
       const prepared = await supabase.rpc('prepare_task_day');
       if (prepared.error) throw prepared.error;
@@ -59,14 +90,15 @@ export function TaskManager({ userId }: { userId: string }) {
         supabase.from('task_items').select('*').eq('user_id', userId).eq('task_date', date).order('created_at'),
         supabase.from('task_templates').select('*').eq('user_id', userId).is('archived_from', null).order('created_at'),
         supabase.from('schedule_blocks').select('*').eq('user_id', userId).order('start_time'),
+        supabase.from('task_items').select('*').eq('user_id', userId).gte('task_date', monthStart(month)).lte('task_date', monthEnd(month)).order('task_date').order('created_at'),
       ]);
       results.forEach(result => { if (result.error) throw result.error; });
       if (sequence !== request.current) return;
-      setTasks(results[0].data as Task[]); setTemplates(results[1].data as Template[]); setBlocks(results[2].data as Block[]);
+      setTasks(results[0].data as Task[]); setTemplates(results[1].data as Template[]); setBlocks(results[2].data as Block[]); setMonthlyTasks(results[3].data as Task[]);
     } catch (e) { if (sequence === request.current) setError(message(e)); }
     finally { if (sequence === request.current) setLoading(false); }
   }
-  useEffect(() => { void load(); return () => { request.current++; }; }, [date, today, userId]);
+  useEffect(() => { void load(); return () => { request.current++; }; }, [date, month, today, userId]);
 
   function message(e: unknown): string {
     const value = e as { message?: string; code?: string };
@@ -161,7 +193,15 @@ export function TaskManager({ userId }: { userId: string }) {
   const completed = tasks.filter(task => task.completed_at).length;
   const selectedBlocks = blocks.filter(block => block.routine === routine);
   const conflict = selectedBlocks.some((block, i) => selectedBlocks.slice(i + 1).some(other => overlaps(block, other)));
-  const views = [['day', 'Daily tasks & history'], ['targets', 'Repeating targets'], ['routine', 'Weekly routine']] as const;
+  const views = [['day', 'Daily tasks & history'], ['month', 'Monthly history'], ['targets', 'Repeating targets'], ['routine', 'Weekly routine']] as const;
+  const monthlyDates = useMemo(() => monthDates(month), [month]);
+  const monthlyTaskNames = useMemo(() => {
+    const names: string[] = [];
+    monthlyTasks.forEach(task => {
+      if (!names.includes(task.title)) names.push(task.title);
+    });
+    return names;
+  }, [monthlyTasks]);
   const renderTabs = () => (
     <div className="task-tabs" ref={tabsRef} role="tablist" aria-label="Task manager views">
       {views.map(([value, label]) => (
@@ -177,11 +217,27 @@ export function TaskManager({ userId }: { userId: string }) {
     {notice && <p className="message" role="status">{notice}</p>}
     {error && !editor && !confirmation && <div className="message error" role="alert">{error} <button className="text-link" onClick={load} disabled={saving}>Retry</button></div>}
     <section className="task-surface" aria-busy={loading || saving}>
-      <div className="task-toolbar"><div><span className="eyebrow">{tab === 'day' ? 'ONE DAY AT A TIME' : tab === 'targets' ? 'CONSISTENCY OVER PERFECTION' : 'MAKE TIME FOR WHAT MATTERS'}</span><h2>{tab === 'day' ? date === today ? 'Your day, thoughtfully planned.' : 'Your daily history.' : tab === 'targets' ? 'The habits that ground you.' : 'A rhythm for your week.'}</h2></div><button className="compact-primary" disabled={loading || saving || !!error} onClick={() => { setError(''); setEditor({ kind: tab === 'day' ? 'task' : tab === 'targets' ? 'target' : 'block' }); }}><Plus size={16}/>{tab === 'day' ? 'Add task' : tab === 'targets' ? 'Add target' : 'Add block'}</button></div>
+      <div className="task-toolbar"><div><span className="eyebrow">{tab === 'day' ? 'ONE DAY AT A TIME' : tab === 'month' ? 'THE BIGGER PICTURE' : tab === 'targets' ? 'CONSISTENCY OVER PERFECTION' : 'MAKE TIME FOR WHAT MATTERS'}</span><h2>{tab === 'day' ? date === today ? 'Your day, thoughtfully planned.' : 'Your daily history.' : tab === 'month' ? 'Your month at a glance.' : tab === 'targets' ? 'The habits that ground you.' : 'A rhythm for your week.'}</h2></div>{tab !== 'month' && <button className="compact-primary" disabled={loading || saving || !!error} onClick={() => { setError(''); setEditor({ kind: tab === 'day' ? 'task' : tab === 'targets' ? 'target' : 'block' }); }}><Plus size={16}/>{tab === 'day' ? 'Add task' : tab === 'targets' ? 'Add target' : 'Add block'}</button>}</div>
       {tab === 'day' && <><div className="date-controls"><button className="icon-button" aria-label="Previous day" disabled={saving} onClick={() => setDate(shiftDate(date, -1))}><ChevronLeft size={18}/></button><label className="date-field"><span className="sr-only">Task date</span><input aria-label="Task date" type="date" value={date} disabled={saving} onChange={e => e.target.value && setDate(e.target.value)}/></label><button className="icon-button" aria-label="Next day" disabled={saving} onClick={() => setDate(shiftDate(date, 1))}><ChevronRight size={18}/></button><button className="quiet-button" disabled={saving} onClick={() => setDate(today)}>Today</button><span className="task-total">{completed} of {tasks.length} completed</span></div><div className="progress-track"><div style={{ width: `${tasks.length ? completed / tasks.length * 100 : 0}%` }}/></div><div className="filter-row" aria-label="Filter tasks">{['all', 'incomplete', 'completed'].map(value => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value[0].toUpperCase() + value.slice(1)}</button>)}<span>{date > today ? 'Future tasks · completion opens on their date' : date < today ? 'Past day · you can correct your records' : 'Your progress is saved automatically'}</span></div></>}
+      {tab === 'month' && <><div className="month-controls"><button className="icon-button" aria-label="Previous month" disabled={saving} onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={18}/></button><label className="month-field"><span className="sr-only">Task month</span><input aria-label="Task month" type="month" value={month.slice(0, 7)} disabled={saving} onChange={e => e.target.value && setMonth(`${e.target.value}-01`)}/></label><button className="icon-button" aria-label="Next month" disabled={saving} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={18}/></button><button className="quiet-button" disabled={saving} onClick={() => setMonth(today)}>This month</button><strong>{monthTitle(month)}</strong></div><p className="section-note">Columns show every task name recorded in this month. Completion status is checked for that date.</p></>}
       {tab === 'targets' && <p className="section-note">Targets repeat on your chosen days. Changes apply to future days; existing daily records keep their original details. Sunday is a rest day for the exercise target.</p>}
       {tab === 'routine' && <><div className="routine-switch"><button aria-pressed={routine === 'weekday'} onClick={() => setRoutine('weekday')}>Monday–Friday</button><button aria-pressed={routine === 'weekend'} onClick={() => setRoutine('weekend')}>Saturday–Sunday</button></div><p className="section-note">Based on your supplied timetable. These blocks plan your time; completing tasks is tracked separately. An end before the start means the block continues into the next day.</p>{conflict && <p className="message error">Some routine blocks overlap. Edit their times to resolve the conflict.</p>}</>}
-      {loading ? <p className="empty-state" role="status">Loading your daily rhythm…</p> : error ? <p className="empty-state">Your records could not be loaded. Resolve the error above and retry.</p> : tab === 'day' ? <div className="task-list">{displayed.length ? displayed.map(task => <article key={task.id} className={`task-row ${task.completed_at ? 'is-complete' : ''}`} style={{ borderLeftColor: task.color }}><button className="task-check" aria-label={`${task.completed_at ? 'Mark incomplete' : 'Complete'}: ${task.title}`} aria-pressed={!!task.completed_at} disabled={saving || date > today} onClick={() => mutate(async () => { const { error } = await supabase!.from('task_items').update({ completed_at: task.completed_at ? null : new Date().toISOString() }).eq('id', task.id).eq('user_id', userId).select('id').single(); if (error) throw error; }, task.completed_at ? 'Marked incomplete.' : 'A small step forward. Task completed.')} >{task.completed_at && <Check size={16}/>}</button><div className="task-copy"><h3>{task.title}{task.template_id && <Repeat2 size={13} aria-label="Repeating target"/>}</h3>{task.notes && <p>{task.notes}</p>}<div className="task-meta">{task.tag && <span style={{ color: task.color }}>{task.tag}</span>}<span className={`priority ${task.priority}`}>{task.priority}</span>{task.start_time && task.end_time && <span><Clock size={12}/>{timeLabel(task.start_time)} – {timeLabel(task.end_time)}{task.end_time < task.start_time && ' (+1 day)'}</span>}{task.deadline && <span>Due {dateLabel(task.deadline)}</span>}</div></div><div className="row-actions"><button className="icon-button" aria-label={`Edit ${task.title}`} disabled={saving} onClick={() => { setError(''); setEditor({ kind: 'task', value: task }); }}><Pencil size={15}/></button>{!task.template_id && <button className="icon-button" aria-label={`Delete ${task.title}`} disabled={saving} onClick={() => setConfirmation({ kind: 'task', id: task.id, title: task.title })}><Trash2 size={15}/></button>}</div></article>) : <div className="empty-state"><Check size={26}/><h3>{filter === 'all' ? 'A little room to begin.' : 'No matching tasks.'}</h3><p>{date > today ? 'Add a task for this day. Repeating targets appear when the day arrives.' : 'Add a task or adjust the filter to see your day.'}</p></div>}</div> : tab === 'targets' ? <div className="target-grid">{templates.length ? templates.map(target => <article className="target-card" key={target.id}><span className="target-accent" style={{ background: target.color }}><Repeat2 size={20}/></span><h3>{target.title}</h3><div className="task-meta"><span style={{ color: target.color }}>{target.tag}</span><span className={`priority ${target.priority}`}>{target.priority}</span></div><p>{target.days.length === 7 ? 'Every day' : target.days.map(day => dayNames[day]).join(' · ')}</p><div className="target-actions"><button className="text-link" disabled={saving} onClick={() => { setError(''); setEditor({ kind: 'target', value: target }); }}><Pencil size={13}/>Edit target</button><button type="button" className="text-link target-delete-button" aria-label={`Delete target ${target.title}`} disabled={saving} onClick={() => setConfirmation({ kind: 'target', id: target.id, title: target.title })}><Trash2 size={13}/>Delete</button></div></article>) : <p className="empty-state">No active targets. Add one to begin a daily habit.</p>}</div> : <div className="routine-list">{selectedBlocks.length ? selectedBlocks.map(block => <article className="routine-row" key={block.id}><span className="routine-time">{timeLabel(block.start_time)}<small>{timeLabel(block.end_time)}{block.end_time < block.start_time ? ' (+1 day)' : ''}</small></span><div className="task-copy"><h3>{block.title}</h3><p>{duration(block.start_time, block.end_time)} minutes</p></div><button className="icon-button" aria-label={`Edit ${block.title}`} disabled={saving} onClick={() => { setError(''); setEditor({ kind: 'block', value: block }); }}><Pencil size={15}/></button><button className="icon-button" aria-label={`Delete ${block.title}`} disabled={saving} onClick={() => setConfirmation({ kind: 'block', id: block.id, title: block.title })}><Trash2 size={15}/></button></article>) : <p className="empty-state">No routine blocks yet. Add a block to shape your day.</p>}</div>}
+      {loading ? <p className="empty-state" role="status">Loading your daily rhythm…</p> : error ? <p className="empty-state">Your records could not be loaded. Resolve the error above and retry.</p> : tab === 'month' ? <div className="monthly-history">
+        {monthlyTaskNames.length ? <div className="monthly-table-wrap"><table className="monthly-table"><thead><tr><th>Date</th>{monthlyTaskNames.map(taskName => <th key={taskName}>{taskName}</th>)}</tr></thead><tbody>
+          {monthlyDates.map(day => <tr key={day} className={day === today ? 'monthly-today' : day > today ? 'monthly-future' : undefined}><td>{dateLabel(day)}</td>{monthlyTaskNames.map(taskName => {
+            const matches = monthlyTasks.filter(task => task.task_date === day && task.title === taskName);
+            if (!matches.length) return <td key={taskName}><span className="monthly-empty">—</span></td>;
+            const completedCount = matches.filter(task => task.completed_at).length;
+            const allComplete = completedCount === matches.length;
+            return <td key={taskName}><span className={`monthly-status ${allComplete ? 'complete' : 'incomplete'}`} aria-label={`${taskName}: ${completedCount} of ${matches.length} completed`}>{matches.length === 1 ? (allComplete ? '✓' : '○') : `${completedCount}/${matches.length}`}</span></td>;
+          })}</tr>)}
+          <tr className="monthly-total-row"><th>Total</th>{monthlyTaskNames.map(taskName => {
+            const matches = monthlyTasks.filter(task => task.title === taskName);
+            const completedCount = matches.filter(task => task.completed_at).length;
+            return <td key={taskName}><strong>{completedCount}/{matches.length}</strong></td>;
+          })}</tr>
+        </tbody></table></div> : <div className="empty-state"><Check size={26}/><h3>No task history for {monthTitle(month)}.</h3><p>Add or complete tasks to build this month’s view.</p></div>}
+      </div> : tab === 'day' ? <div className="task-list">{displayed.length ? displayed.map(task => <article key={task.id} className={`task-row ${task.completed_at ? 'is-complete' : ''}`} style={{ borderLeftColor: task.color }}><button className="task-check" aria-label={`${task.completed_at ? 'Mark incomplete' : 'Complete'}: ${task.title}`} aria-pressed={!!task.completed_at} disabled={saving || date > today} onClick={() => mutate(async () => { const { error } = await supabase!.from('task_items').update({ completed_at: task.completed_at ? null : new Date().toISOString() }).eq('id', task.id).eq('user_id', userId).select('id').single(); if (error) throw error; }, task.completed_at ? 'Marked incomplete.' : 'A small step forward. Task completed.')} >{task.completed_at && <Check size={16}/>}</button><div className="task-copy"><h3>{task.title}{task.template_id && <Repeat2 size={13} aria-label="Repeating target"/>}</h3>{task.notes && <p>{task.notes}</p>}<div className="task-meta">{task.tag && <span style={{ color: task.color }}>{task.tag}</span>}<span className={`priority ${task.priority}`}>{task.priority}</span>{task.start_time && task.end_time && <span><Clock size={12}/>{timeLabel(task.start_time)} – {timeLabel(task.end_time)}{task.end_time < task.start_time && ' (+1 day)'}</span>}{task.deadline && <span>Due {dateLabel(task.deadline)}</span>}</div></div><div className="row-actions"><button className="icon-button" aria-label={`Edit ${task.title}`} disabled={saving} onClick={() => { setError(''); setEditor({ kind: 'task', value: task }); }}><Pencil size={15}/></button>{!task.template_id && <button className="icon-button" aria-label={`Delete ${task.title}`} disabled={saving} onClick={() => setConfirmation({ kind: 'task', id: task.id, title: task.title })}><Trash2 size={15}/></button>}</div></article>) : <div className="empty-state"><Check size={26}/><h3>{filter === 'all' ? 'A little room to begin.' : 'No matching tasks.'}</h3><p>{date > today ? 'Add a task for this day. Repeating targets appear when the day arrives.' : 'Add a task or adjust the filter to see your day.'}</p></div>}</div> : tab === 'targets' ? <div className="target-grid">{templates.length ? templates.map(target => <article className="target-card" key={target.id}><span className="target-accent" style={{ background: target.color }}><Repeat2 size={20}/></span><h3>{target.title}</h3><div className="task-meta"><span style={{ color: target.color }}>{target.tag}</span><span className={`priority ${target.priority}`}>{target.priority}</span></div><p>{target.days.length === 7 ? 'Every day' : target.days.map(day => dayNames[day]).join(' · ')}</p><div className="target-actions"><button className="text-link" disabled={saving} onClick={() => { setError(''); setEditor({ kind: 'target', value: target }); }}><Pencil size={13}/>Edit target</button><button type="button" className="text-link target-delete-button" aria-label={`Delete target ${target.title}`} disabled={saving} onClick={() => setConfirmation({ kind: 'target', id: target.id, title: target.title })}><Trash2 size={13}/>Delete</button></div></article>) : <p className="empty-state">No active targets. Add one to begin a daily habit.</p>}</div> : <div className="routine-list">{selectedBlocks.length ? selectedBlocks.map(block => <article className="routine-row" key={block.id}><span className="routine-time">{timeLabel(block.start_time)}<small>{timeLabel(block.end_time)}{block.end_time < block.start_time ? ' (+1 day)' : ''}</small></span><div className="task-copy"><h3>{block.title}</h3><p>{duration(block.start_time, block.end_time)} minutes</p></div><button className="icon-button" aria-label={`Edit ${block.title}`} disabled={saving} onClick={() => { setError(''); setEditor({ kind: 'block', value: block }); }}><Pencil size={15}/></button><button className="icon-button" aria-label={`Delete ${block.title}`} disabled={saving} onClick={() => setConfirmation({ kind: 'block', id: block.id, title: block.title })}><Trash2 size={15}/></button></article>) : <p className="empty-state">No routine blocks yet. Add a block to shape your day.</p>}</div>}
     </section>
     {editor && <TaskEditor key={`${editor.kind}-${editor.value?.id ?? 'new'}`} editor={editor} date={date} saving={saving} error={error} onSave={save} onClose={() => { if (!saving) { setEditor(null); setError(''); } }}/>}
     {confirmation && <Modal title={confirmation.kind === 'target' ? 'Delete this target?' : 'Delete this item?'} onClose={() => { if (!saving) setConfirmation(null); }}><p className="confirm-copy">{confirmation.kind === 'target' ? `“${confirmation.title}” will stop repeating. Existing daily records will stay in your history as standalone tasks.` : `“${confirmation.title}” will be permanently deleted.`}</p>{error && <p className="message error" role="alert">{error}</p>}<div className="modal-actions"><button className="quiet-button" disabled={saving} onClick={() => setConfirmation(null)}>Cancel</button><button className="compact-primary danger-button" disabled={saving} onClick={remove}>{saving ? 'Saving…' : confirmation.kind === 'target' ? 'Delete target' : 'Delete item'}</button></div></Modal>}
