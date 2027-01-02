@@ -302,6 +302,126 @@
   color: #c7dfd2;
 }
 
+/* ===================== TASK MANAGER MONTHLY HISTORY ===================== */
+:root[data-theme="dark"] .task-tabs {
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .task-tabs button {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .task-tabs button[aria-selected="true"] {
+  color: var(--lavender-deep);
+  border-color: var(--lavender-mid);
+}
+
+:root[data-theme="dark"] .month-field input,
+:root[data-theme="dark"] .date-field input {
+  background: var(--surface-soft);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .month-controls strong,
+:root[data-theme="dark"] .task-total,
+:root[data-theme="dark"] .section-note {
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .filter-row,
+:root[data-theme="dark"] .routine-row,
+:root[data-theme="dark"] .task-row {
+  border-color: var(--line);
+}
+
+:root[data-theme="dark"] .filter-row button,
+:root[data-theme="dark"] .routine-switch button {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .filter-row button[aria-pressed="true"],
+:root[data-theme="dark"] .routine-switch button[aria-pressed="true"] {
+  background: var(--lavender-soft);
+  color: var(--lavender-deep);
+}
+
+:root[data-theme="dark"] .progress-track {
+  background: var(--surface-soft);
+}
+
+:root[data-theme="dark"] .progress-track > div {
+  background: var(--lavender-mid);
+}
+
+:root[data-theme="dark"] .monthly-table-wrap {
+  border-color: var(--line);
+  background: var(--card-bg);
+}
+
+:root[data-theme="dark"] .monthly-table th,
+:root[data-theme="dark"] .monthly-table td {
+  border-color: var(--line);
+  color: var(--ink-soft);
+  background: var(--card-bg);
+}
+
+:root[data-theme="dark"] .monthly-table thead th {
+  background: #252b40;
+  color: #d8def1;
+}
+
+:root[data-theme="dark"] .monthly-table th:first-child,
+:root[data-theme="dark"] .monthly-table td:first-child {
+  background: var(--card-bg);
+  color: var(--ink-soft);
+}
+
+:root[data-theme="dark"] .monthly-table thead th:first-child {
+  background: #252b40;
+  color: #d8def1;
+}
+
+:root[data-theme="dark"] .monthly-table tbody tr:hover td,
+:root[data-theme="dark"] .monthly-table tbody tr:hover td:first-child {
+  background: var(--surface-hover);
+}
+
+:root[data-theme="dark"] .monthly-table .monthly-today td,
+:root[data-theme="dark"] .monthly-table .monthly-today td:first-child {
+  background: #242a3d;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .monthly-table .monthly-today td:first-child {
+  color: var(--lavender-deep);
+}
+
+:root[data-theme="dark"] .monthly-table .monthly-future td {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .monthly-empty {
+  color: var(--muted-soft);
+}
+
+:root[data-theme="dark"] .monthly-status.complete {
+  background: var(--lavender-mid);
+  color: #171a25;
+}
+
+:root[data-theme="dark"] .monthly-status.incomplete {
+  background: var(--surface-soft);
+  color: var(--coral-text);
+  border-color: var(--coral);
+}
+
+:root[data-theme="dark"] .monthly-total-row th,
+:root[data-theme="dark"] .monthly-total-row td {
+  background: #20283a !important;
+  color: #c7dfd2;
+}
+
 :root[data-theme="dark"] :is(.knowledge-hero, .exercise-hero, .learning-hero, .expense-hero)::after {
   background: radial-gradient(circle, rgba(184, 120, 250, 0.16), transparent 70%);
 }
